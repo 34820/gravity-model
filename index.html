@@ -1,0 +1,5022 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GRAVITY MODEL — Developing an Interactive Learning Website to Explore Gravity Between Objects in Space</title>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.185.0/build/three.module.js",
+      "lenis": "https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.mjs"
+    }
+  }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;700&family=Prompt:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ========================================================================
+       1. DESIGN TOKENS & TYPOGRAPHY (PURPLE · BLUE · BLACK · WHITE THEME)
+       ======================================================================== */
+    :root {
+      --raw-color-ice-50: #f8f7ff;
+      --raw-color-ice-100: #ece9fb;
+      --raw-color-ice-200: #ddd8f6;
+      --raw-color-steel-400: #b8b6d4;
+      --raw-color-ink-950: #07070c;
+      --raw-color-ink-900: #0d0e18;
+      --raw-color-ink-800: #17182b;
+      --raw-color-ink-700: #272945;
+      --raw-color-ink-alpha-35: rgb(11 10 24 / 0.42);
+      --raw-color-slate-500: #7c7a99;
+      --raw-color-slate-600: #4c4a6b;
+      --raw-color-slate-900: #1a1a2e;
+      --raw-color-purple-400: #8b5cf6;
+      --raw-color-purple-300: #a855f7;
+      --raw-color-blue-500: #3b82f6;
+      --raw-color-purple-alpha-25: rgb(139 92 246 / 0.28);
+      --raw-color-stone-600: #3d3b63;
+      --raw-color-white-alpha-06: rgb(255 255 255 / 0.05);
+      --raw-color-white-alpha-10: rgb(255 255 255 / 0.1);
+      --raw-color-white-alpha-20: rgb(255 255 255 / 0.2);
+      --raw-color-ink-alpha-08: rgb(15 12 41 / 0.08);
+      --raw-color-white-alpha-40: rgb(255 255 255 / 0.45);
+      --raw-color-white: #ffffff;
+
+      --raw-font-size-96: 6rem;
+      --raw-font-size-70: 4.375rem;
+      --raw-font-size-55: 3.4375rem;
+      --raw-font-size-52: 3.25rem;
+      --raw-font-size-38: 2.375rem;
+      --raw-font-size-36: 2.25rem;
+      --raw-font-size-20: 1.25rem;
+      --raw-font-size-18: 1.125rem;
+      --raw-font-size-16: 1rem;
+      --raw-font-size-14: 0.875rem;
+      --raw-font-size-12: 0.75rem;
+
+      /* Tier 2 — Semantic Roles */
+      --background: var(--raw-color-ice-50);
+      --foreground: var(--raw-color-ink-950);
+      --foreground-muted: var(--raw-color-ink-alpha-35);
+      --surface-dark: var(--raw-color-ink-900);
+      --surface-dark-raised: var(--raw-color-ink-800);
+      --surface-black: var(--raw-color-ink-950);
+      --surface-muted: var(--raw-color-ice-100);
+      --surface-soft: var(--raw-color-ice-200);
+      --foreground-on-dark: var(--raw-color-white);
+      --foreground-on-dark-muted: var(--raw-color-steel-400);
+      --foreground-on-dark-faint: var(--raw-color-white-alpha-40);
+      --border-muted: var(--raw-color-ice-200);
+      --border-on-dark: var(--raw-color-ink-700);
+      --map-dot: var(--raw-color-slate-500);
+      --map-grid: var(--raw-color-slate-600);
+      --map-grid-ghost: var(--raw-color-slate-900);
+      --timeline-outline: var(--raw-color-stone-600);
+      --timeline-fill: var(--raw-color-white-alpha-06);
+      --timeline-rail: var(--raw-color-white-alpha-20);
+      --paddock-contour: var(--raw-color-ink-alpha-08);
+      --footer-contour: var(--raw-color-white-alpha-10);
+      --accent: var(--raw-color-purple-400);
+      --accent-bright: var(--raw-color-purple-300);
+      --accent-blue: var(--raw-color-blue-500);
+      --accent-muted: var(--raw-color-purple-alpha-25);
+      --type-display: var(--raw-font-size-52);
+      --type-heading: var(--raw-font-size-38);
+      --type-year: var(--raw-font-size-36);
+      --type-title: var(--raw-font-size-20);
+      --type-lead: var(--raw-font-size-18);
+      --type-label: var(--raw-font-size-16);
+      --type-body: var(--raw-font-size-14);
+      --type-eyebrow: var(--raw-font-size-12);
+
+      --duration-fast: 150ms;
+      --duration-normal: 250ms;
+      --duration-plate: 700ms;
+      --ease-entrance: cubic-bezier(0.2, 0, 0, 1);
+      --ease-plate: cubic-bezier(0.33, 0, 0, 1);
+
+      --font-sans: "Space Grotesk", "Prompt", system-ui, sans-serif;
+      --font-thai: "Prompt", "Space Grotesk", system-ui, sans-serif;
+      --font-display: "Oswald", Impact, sans-serif;
+    }
+
+    /* Root font-size bands */
+    html { font-size: 16px; }
+    @media (max-width: 1920px) { html { font-size: 0.833333vw; } }
+    @media (max-width: 1440px) { html { font-size: 1.111111vw; } }
+    @media (max-width: 1279px) { html { font-size: 16px; } }
+
+    @media (min-width: 1441px) and (max-width: 1920px) {
+      [data-hero], [data-solar] {
+        --scale-base: calc(1920 / 1440);
+        --type-impact: calc(6rem * var(--scale-base));
+        --type-display-lg: calc(4.375rem * var(--scale-base));
+        --type-display-sm: calc(3.4375rem * var(--scale-base));
+        --type-display: calc(3.25rem * var(--scale-base));
+        --type-heading: calc(2.375rem * var(--scale-base));
+        --type-title: calc(1.25rem * var(--scale-base));
+        --type-lead: calc(1.125rem * var(--scale-base));
+        --type-label: calc(1rem * var(--scale-base));
+        --type-body: calc(0.875rem * var(--scale-base));
+        --type-eyebrow: calc(0.75rem * var(--scale-base));
+      }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--background);
+      color: var(--foreground);
+      font-family: var(--font-sans);
+      min-height: 100lvh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; background: none; border: none; color: inherit; cursor: pointer; padding: 0; }
+    ul, dl, dd, dt, h1, h2, h3, h4, p { margin: 0; padding: 0; }
+    ul { list-style: none; }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Text Reveal Engine (no overflow clip) */
+    .tx-reveal {
+      display: inline-flex;
+      flex-wrap: wrap;
+      column-gap: 0.26em;
+    }
+    .tx-reveal.tx-letters { column-gap: 0; }
+    .tx-unit {
+      display: inline-block;
+      will-change: transform, opacity;
+      opacity: 0;
+    }
+    /* Custom Glowing Purple-Blue Cursor Follower Ring */
+    #cursor-ring {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 28px;
+      height: 28px;
+      margin-left: -14px;
+      margin-top: -14px;
+      border-radius: 50%;
+      border: 1.5px solid var(--accent);
+      box-shadow: 0 0 16px rgb(139 92 246 / 0.55), inset 0 0 8px rgb(59 130 246 / 0.25);
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0;
+      will-change: transform, opacity;
+      transition: width 200ms ease, height 200ms ease, margin 200ms ease, background-color 200ms ease, opacity 250ms ease;
+    }
+    #cursor-ring.is-hover {
+      width: 48px;
+      height: 48px;
+      margin-left: -24px;
+      margin-top: -24px;
+      background-color: rgb(139 92 246 / 0.16);
+      border-color: var(--accent-blue);
+    }
+    @media (pointer: coarse) {
+      #cursor-ring { display: none; }
+    }
+
+    /* ========================================================================
+       2. LOADING VEIL (PLANET / ORBIT SILHOUETTE + 4PX METER)
+       ======================================================================== */
+    #loading-veil {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--background);
+      pointer-events: auto;
+    }
+    .veil-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      will-change: transform, opacity;
+    }
+    .veil-planet-box {
+      position: relative;
+      width: 8rem;
+      height: 8rem;
+    }
+    .veil-name {
+      margin-top: 1.5rem;
+      font-size: var(--type-lead);
+      text-transform: uppercase;
+      line-height: 0.9;
+      letter-spacing: 0.2em;
+      font-weight: 500;
+      color: var(--foreground);
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+    .veil-meter-track {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 4px;
+      background: var(--border-muted);
+      overflow: hidden;
+    }
+    .veil-meter-fill {
+      width: 100%;
+      height: 100%;
+      background: var(--foreground);
+      transform-origin: left center;
+      transform: scaleX(0);
+      will-change: transform;
+    }
+
+    /* ========================================================================
+       3. STICKY STACK (SECTIONS 1, 2, 3)
+       ======================================================================== */
+    .sticky-stack {
+      position: relative;
+      background: var(--surface-black);
+    }
+    .stack-layer-sticky { position: sticky; top: 0; }
+    .stack-layer-0 { z-index: 0; }
+    .stack-layer-1 { z-index: 10; }
+    .stack-layer-2 { position: relative; z-index: 20; }
+    .stack-inner { transform-origin: center center; }
+    .stack-shade {
+      position: absolute;
+      inset: 0;
+      background: var(--surface-black);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 40;
+    }
+
+    /* ========================================================================
+       4. SECTION 1 — HERO (CLEANED PER USER SPEC)
+       ======================================================================== */
+    [data-hero] {
+      position: relative;
+      isolation: isolate;
+      min-height: 100lvh;
+      overflow: hidden;
+      background: var(--background);
+    }
+    #hero-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      display: block;
+    }
+    .hero-content {
+      position: relative;
+      z-index: 20;
+      min-height: 100lvh;
+      display: flex;
+      flex-direction: column;
+      padding: 1.5rem 2rem;
+    }
+    @media (max-width: 639px) {
+      .hero-content { padding: 1.25rem; }
+    }
+
+    /* Masthead */
+    .masthead {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      z-index: 30;
+      opacity: 0;
+    }
+    .masthead-logo {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.5rem;
+    }
+    .logo-bar {
+      width: 5px;
+      height: 1.45rem;
+      background: var(--accent);
+      display: inline-block;
+      align-self: center;
+    }
+    .logo-main {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.55rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      line-height: 1;
+      color: var(--foreground);
+    }
+    .logo-sub {
+      font-family: var(--font-sans);
+      font-weight: 500;
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--foreground-muted);
+    }
+    .masthead-nav {
+      display: none;
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+    .masthead-nav ul {
+      display: flex;
+      gap: 3.25rem;
+    }
+    .masthead-nav a,
+    .masthead-model-link {
+      font-size: var(--type-label);
+      text-transform: uppercase;
+      line-height: 0.9;
+      color: var(--foreground);
+      transition: color var(--duration-fast) var(--ease-entrance);
+    }
+    .masthead-nav a:hover,
+    .masthead-model-link:hover { color: var(--accent); }
+    .masthead-model-link { display: none; font-weight: 700; }
+    .masthead-burger {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3125rem;
+      padding: 0.5rem;
+      margin-right: -0.5rem;
+    }
+    .masthead-burger span {
+      display: block;
+      width: 1.5rem;
+      height: 1px;
+      background: var(--foreground);
+    }
+    @media (min-width: 1280px) {
+      .masthead-nav { display: block; }
+      .masthead-model-link { display: inline-flex; align-items: center; }
+      .masthead-burger { display: none; }
+    }
+
+    /* Mobile Fullscreen Sheet */
+    #mobile-sheet {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: var(--background);
+      padding: 1.5rem 2rem;
+      display: none;
+      flex-direction: column;
+      opacity: 0;
+    }
+    .sheet-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .sheet-close {
+      position: relative;
+      width: 2rem;
+      height: 2rem;
+    }
+    .sheet-close span {
+      position: absolute;
+      left: 0.25rem;
+      right: 0.25rem;
+      top: 50%;
+      height: 1px;
+      background: var(--foreground);
+    }
+    .sheet-close span:first-child { transform: rotate(45deg); }
+    .sheet-close span:last-child { transform: rotate(-45deg); }
+    .sheet-nav {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 1.25rem;
+    }
+    .sheet-link {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: var(--type-heading);
+      text-transform: uppercase;
+      line-height: 0.95;
+      color: var(--foreground);
+      opacity: 0;
+      transition: color var(--duration-fast) var(--ease-entrance);
+    }
+    .sheet-link:hover { color: var(--accent); }
+
+    /* Hero Middle — Headline ONLY (No driver_012, no left meta, no right panels) */
+    .hero-middle {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 2.5rem 0;
+    }
+    .hero-name {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(2.25rem, 4.9vw, 4.55rem);
+      text-transform: uppercase;
+      line-height: 0.98;
+      max-width: 21ch;
+      color: var(--foreground);
+      letter-spacing: -0.01em;
+    }
+
+    /* Hero Foot — ONLY the Centered Chamfered CTA */
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      padding-bottom: 0.5rem;
+      opacity: 0;
+    }
+
+    /* Signature Chamfered CTA Button */
+    .chamfer-cta {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.1em;
+      font-size: var(--type-title);
+      height: 2.65em;
+      width: 13.5em;
+      text-transform: uppercase;
+      line-height: 0.9;
+      color: var(--accent);
+      overflow: hidden;
+      transition: color var(--duration-normal) var(--ease-plate);
+    }
+    @media (max-width: 639px) {
+      .chamfer-cta { width: 100%; height: 3.5rem; }
+    }
+    .chamfer-cta-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .chamfer-flood {
+      transform-origin: left center;
+      transform: scaleX(0);
+      transition: transform var(--duration-normal) var(--ease-plate);
+    }
+    .chamfer-cta:hover .chamfer-flood { transform: scaleX(1); }
+    .chamfer-cta:hover { color: var(--surface-black); }
+    .chamfer-cta span, .chamfer-cta .chamfer-arrow { position: relative; z-index: 2; }
+    .chamfer-arrow {
+      width: 0.65em;
+      height: 0.5em;
+      transition: transform var(--duration-fast) var(--ease-entrance);
+    }
+    .chamfer-cta:hover .chamfer-arrow { transform: translateX(0.25rem); }
+
+    /* ========================================================================
+       5. SECTION 2 — INTERACTIVE SOLAR SYSTEM (DARK SURFACE, STICKY LAYER 2)
+       ======================================================================== */
+    [data-solar] {
+      position: relative;
+      min-height: 100lvh;
+      background: var(--surface-black);
+      color: var(--foreground-on-dark);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    #chequered-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 210px;
+      z-index: 15;
+      pointer-events: none;
+      display: block;
+    }
+    #solar-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      display: block;
+      cursor: crosshair;
+    }
+    .solar-overlay {
+      position: relative;
+      z-index: 10;
+      pointer-events: none;
+      padding: 6.5rem 2rem 2.5rem;
+      min-height: 100lvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.5rem;
+    }
+    .solar-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+    .solar-eyebrow {
+      font-size: var(--type-eyebrow);
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--accent);
+      margin-bottom: 0.5rem;
+    }
+    .solar-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: var(--type-display-sm);
+      text-transform: uppercase;
+      line-height: 0.95;
+      color: var(--foreground-on-dark);
+    }
+    .solar-subtitle-th {
+      font-family: var(--font-thai);
+      font-size: 0.95rem;
+      color: var(--foreground-on-dark-muted);
+      margin-top: 0.45rem;
+    }
+
+    /* Quick Planet Selector Pills */
+    .planet-pills {
+      pointer-events: auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      max-width: 34rem;
+    }
+    .planet-pill {
+      padding: 0.42rem 0.78rem;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      border: 1px solid var(--border-on-dark);
+      background: rgb(13 14 24 / 0.78);
+      color: var(--foreground-on-dark-muted);
+      transition: all var(--duration-fast) ease;
+    }
+    .planet-pill:hover {
+      border-color: var(--accent);
+      color: var(--foreground-on-dark);
+      box-shadow: 0 0 12px rgb(139 92 246 / 0.35);
+    }
+    .planet-pill.is-active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-blue));
+      border-color: transparent;
+      color: var(--raw-color-white);
+      font-weight: 700;
+      box-shadow: 0 0 16px rgb(139 92 246 / 0.5);
+    }
+
+    .solar-hint-bar {
+      pointer-events: none;
+      align-self: flex-start;
+      padding: 0.5rem 1rem;
+      font-family: var(--font-thai);
+      font-size: 0.8rem;
+      color: var(--foreground-on-dark-muted);
+      background: rgb(13 14 24 / 0.72);
+      border: 1px solid rgb(139 92 246 / 0.35);
+      backdrop-filter: blur(8px);
+    }
+
+    /* Planet Zoom Popup Modal */
+    .planet-modal-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 2rem 3.5rem;
+      background: radial-gradient(circle at 30% 50%, transparent 14%, rgb(7 7 12 / 0.65) 72%);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 280ms ease;
+    }
+    .planet-modal-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    @media (max-width: 900px) {
+      .planet-modal-backdrop {
+        align-items: flex-end;
+        justify-content: center;
+        padding: 1.25rem;
+      }
+    }
+    .planet-modal-card {
+      position: relative;
+      width: 100%;
+      max-width: min(44rem, 92vw);
+      background: linear-gradient(155deg, rgb(16 17 34 / 0.96), rgb(9 10 22 / 0.96));
+      border: 1.5px solid rgb(139 92 246 / 0.65);
+      box-shadow: 0 28px 80px rgb(0 0 0 / 0.78), 0 0 48px rgb(139 92 246 / 0.3);
+      padding: 2.35rem 2.6rem;
+      backdrop-filter: blur(20px);
+      clip-path: polygon(22px 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%, 0 22px);
+      transform: translate3d(28px, 0, 0) scale(0.92);
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+    @media (max-width: 639px) {
+      .planet-modal-card {
+        padding: 1.65rem 1.5rem;
+      }
+    }
+    .planet-modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+    .planet-modal-badge {
+      display: inline-block;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--raw-color-white);
+      background: linear-gradient(90deg, var(--accent), var(--accent-blue));
+      padding: 0.32rem 0.85rem;
+      margin-bottom: 0.6rem;
+    }
+    .planet-modal-close {
+      padding: 0.55rem 1.15rem;
+      font-size: 0.92rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      border: 1px solid rgb(255 255 255 / 0.28);
+      color: var(--foreground-on-dark);
+      background: rgb(255 255 255 / 0.07);
+      transition: all 150ms ease;
+      flex-shrink: 0;
+    }
+    .planet-modal-close:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .planet-card-name {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(2.8rem, 4.4vw, 3.75rem);
+      text-transform: uppercase;
+      line-height: 0.95;
+      color: var(--foreground-on-dark);
+    }
+    .planet-card-th {
+      font-family: var(--font-thai);
+      font-size: 1.28rem;
+      color: #c4b5fd;
+      font-weight: 600;
+      margin-top: 0.35rem;
+    }
+    .planet-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.25rem 1.75rem;
+      padding: 1.2rem 0;
+      border-top: 1px solid rgb(139 92 246 / 0.28);
+      border-bottom: 1px solid rgb(139 92 246 / 0.28);
+      margin-bottom: 1.15rem;
+    }
+    .p-stat-label {
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--foreground-on-dark-muted);
+      margin-bottom: 0.25rem;
+    }
+    .p-stat-val {
+      font-family: var(--font-display);
+      font-size: 1.75rem;
+      color: var(--foreground-on-dark);
+    }
+    .p-stat-val.accent { color: #a78bfa; }
+    .p-stat-val.blue { color: #60a5fa; }
+    .planet-card-desc {
+      font-family: var(--font-thai);
+      font-size: 1.15rem;
+      line-height: 1.85;
+      color: #e2e0f5;
+    }
+    .planet-why-orbit {
+      margin-top: 1rem;
+      padding: 1.2rem 1.35rem;
+      background: rgb(59 130 246 / 0.12);
+      border-left: 4px solid var(--accent-blue);
+      font-family: var(--font-thai);
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: #dbeafe;
+    }
+
+    /* Planet Popup Topic Stepper (1 topic at a time) */
+    .planet-topic-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.6rem;
+      margin: 1.15rem 0 1.25rem;
+    }
+    .planet-topic-tab {
+      padding: 0.78rem 0.65rem;
+      font-family: var(--font-thai);
+      font-size: 0.96rem;
+      font-weight: 600;
+      text-align: center;
+      border: 1px solid rgb(139 92 246 / 0.32);
+      background: rgb(255 255 255 / 0.04);
+      color: var(--foreground-on-dark-muted);
+      transition: all 180ms ease;
+    }
+    .planet-topic-tab:hover {
+      border-color: var(--accent);
+      color: var(--raw-color-white);
+    }
+    .planet-topic-tab.is-active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-blue));
+      border-color: transparent;
+      color: var(--raw-color-white);
+      box-shadow: 0 0 18px rgb(139 92 246 / 0.5);
+    }
+    .planet-topic-stage {
+      min-height: 16.5rem;
+      padding: 1.6rem 1.75rem;
+      background: rgb(255 255 255 / 0.04);
+      border: 1px solid rgb(139 92 246 / 0.3);
+      will-change: transform, opacity;
+    }
+    .planet-topic-title {
+      font-family: var(--font-thai);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #c4b5fd;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .planet-topic-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 1.25rem;
+      gap: 0.75rem;
+    }
+    .planet-topic-btn {
+      padding: 0.65rem 1.25rem;
+      font-family: var(--font-thai);
+      font-size: 0.96rem;
+      font-weight: 600;
+      border: 1px solid rgb(139 92 246 / 0.45);
+      background: rgb(139 92 246 / 0.15);
+      color: #e9d5ff;
+      transition: all 150ms ease;
+    }
+    .planet-topic-btn:hover {
+      background: var(--accent);
+      color: var(--raw-color-white);
+    }
+    .planet-topic-dots {
+      display: flex;
+      gap: 0.45rem;
+    }
+    .planet-topic-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: rgb(255 255 255 / 0.22);
+      transition: all 200ms ease;
+    }
+    .planet-topic-dot.is-active {
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+      width: 24px;
+      border-radius: 5px;
+    }
+
+    /* ========================================================================
+       6. SECTION 3 — COMPREHENSIVE THEORIES TIMELINE (8 ROWS + SCROLL ENTRANCE)
+       ======================================================================== */
+    [data-timeline] {
+      position: relative;
+      background: var(--surface-black);
+      color: var(--foreground-on-dark);
+      padding: 6.5rem 2rem 8rem;
+      container-type: inline-size;
+    }
+    .timeline-header {
+      max-width: 90rem;
+      margin: 0 auto 4rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 1.5rem;
+    }
+    .timeline-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(2.6rem, 6cqw, 5.5rem);
+      text-transform: uppercase;
+      line-height: 0.95;
+    }
+    .timeline-sub {
+      font-family: var(--font-thai);
+      font-size: 0.95rem;
+      color: var(--foreground-on-dark-muted);
+      max-width: 28rem;
+      line-height: 1.6;
+    }
+
+    .timeline-stage {
+      position: relative;
+      max-width: 90rem;
+      margin: 0 auto;
+    }
+    .timeline-rail {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 1px;
+      background: var(--timeline-rail);
+      transform: translateX(-50%);
+      z-index: 5;
+      pointer-events: none;
+    }
+    .timeline-rail-progress {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(to bottom, var(--accent), var(--accent-blue), var(--raw-color-white));
+      box-shadow: 0 0 14px rgb(139 92 246 / 0.85);
+      transform-origin: top center;
+      transform: scaleY(0);
+    }
+    .timeline-rail-marker {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 13px;
+      height: 13px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-blue));
+      border: 1.5px solid var(--raw-color-white);
+      box-shadow: 0 0 16px var(--accent);
+      margin-left: -6.5px;
+      margin-top: -6.5px;
+      will-change: transform;
+    }
+    @media (max-width: 767px) {
+      .timeline-rail { left: 1rem; }
+    }
+
+    .timeline-rows { display: flex; flex-direction: column; }
+    .timeline-row {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      min-height: 30rem;
+      padding: 3.5rem 0;
+      transition: opacity 320ms var(--ease-entrance);
+    }
+    .timeline-rows.has-hover .timeline-row { opacity: 0.25; }
+    .timeline-rows.has-hover .timeline-row:hover { opacity: 1; }
+    @media (max-width: 767px) {
+      .timeline-row {
+        grid-template-columns: 1fr;
+        padding-left: 2.5rem;
+        min-height: auto;
+        gap: 1.5rem;
+      }
+    }
+    .timeline-col-left { padding-right: 3.75rem; }
+    .timeline-col-right { padding-left: 3.75rem; }
+    @media (max-width: 767px) {
+      .timeline-col-left, .timeline-col-right { padding: 0; }
+    }
+
+    /* Dramatic Scroll-Reveal Entrance for Each Row */
+    .timeline-plate-wrap {
+      opacity: 0;
+      transform: translate3d(0, 36px, 0) scale(0.96);
+      transition: transform 800ms cubic-bezier(0.22, 1, 0.36, 1), opacity 650ms ease;
+    }
+    .timeline-row.is-inview .timeline-plate-wrap {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    /* Copy block rises with spring COPY {110, 26} at +220ms */
+    .timeline-copy-block {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      opacity: 0;
+      transform: translate3d(0, 0.75rem, 0);
+      will-change: transform, opacity;
+    }
+
+    /* Stepped-Corner Translucent Plate + Inner Scrubbed Fill */
+    .timeline-plate {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      background: radial-gradient(circle at 50% 50%, #1b133d 0%, #0b0a1a 62%, #05050b 100%);
+      border: 1.5px solid rgb(139 92 246 / 0.5);
+      box-shadow: 0 22px 55px rgb(0 0 0 / 0.65), 0 0 36px rgb(139 92 246 / 0.18), inset 0 0 32px rgb(59 130 246 / 0.14);
+      clip-path: polygon(22px 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%, 0 22px);
+      overflow: hidden;
+      transition: transform 550ms cubic-bezier(0.22, 1, 0.36, 1), border-color 280ms ease, box-shadow 380ms ease;
+    }
+    .timeline-plate::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(135deg, rgb(168 85 247 / 0.22) 0%, transparent 32%, transparent 68%, rgb(59 130 246 / 0.22) 100%);
+      z-index: 2;
+    }
+    .timeline-plate-hud {
+      position: absolute;
+      left: 1rem;
+      right: 1rem;
+      bottom: 0.85rem;
+      z-index: 3;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      font-family: "Space Grotesk", monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgb(233 213 255 / 0.88);
+    }
+    .timeline-plate-pill {
+      padding: 0.28rem 0.65rem;
+      background: rgb(9 8 22 / 0.78);
+      border: 1px solid rgb(168 85 247 / 0.45);
+      backdrop-filter: blur(8px);
+    }
+    .timeline-plate-fill {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+    .timeline-plate-media {
+      position: absolute;
+      left: 0;
+      top: -10%;
+      width: 100%;
+      height: 110%;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+      will-change: top;
+    }
+    .timeline-row:hover .timeline-plate {
+      border-color: var(--accent-bright);
+      box-shadow: 0 24px 60px rgb(139 92 246 / 0.42), 0 0 48px rgb(59 130 246 / 0.28), inset 0 0 36px rgb(168 85 247 / 0.24);
+      transform: translateY(-6px) scale(1.02);
+    }
+    .timeline-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      will-change: transform;
+    }
+    .timeline-tag {
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--accent-bright);
+      letter-spacing: 0.14em;
+    }
+    .timeline-year {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(2.6rem, 4cqw, 3.6rem);
+      line-height: 0.92;
+      color: var(--foreground-on-dark);
+    }
+    .timeline-row-title {
+      font-family: var(--font-thai);
+      font-weight: 700;
+      font-size: clamp(1.55rem, 2.35cqw, 2.15rem);
+      line-height: 1.3;
+      color: var(--foreground-on-dark);
+    }
+    .timeline-formula {
+      display: inline-block;
+      align-self: flex-start;
+      font-family: "Space Grotesk", monospace;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: #d8b4fe;
+      background: rgb(139 92 246 / 0.18);
+      border: 1px solid rgb(168 85 247 / 0.45);
+      padding: 0.38rem 0.9rem;
+    }
+    .timeline-row-desc {
+      font-family: var(--font-thai);
+      font-size: clamp(1.02rem, 1.2cqw, 1.16rem);
+      line-height: 1.75;
+      color: #d8d6ee;
+      max-width: 36rem;
+    }
+    .timeline-why-box {
+      margin-top: 0.25rem;
+      padding: 1rem 1.2rem;
+      background: linear-gradient(135deg, rgb(139 92 246 / 0.16), rgb(59 130 246 / 0.14));
+      border-left: 3.5px solid var(--accent-blue);
+      border-radius: 0 12px 12px 0;
+      font-family: var(--font-thai);
+      font-size: clamp(0.95rem, 1.1cqw, 1.06rem);
+      line-height: 1.7;
+      color: #e0f2fe;
+      max-width: 36rem;
+    }
+    .timeline-why-box strong {
+      display: block;
+      color: #c4b5fd;
+      font-size: 0.92rem;
+      margin-bottom: 0.25rem;
+    }
+
+    /* Centered YouTube Video References inside Theory Section */
+    .theory-videos-section {
+      max-width: 58rem;
+      margin: 6rem auto 0;
+      padding-top: 4.5rem;
+      border-top: 1px solid rgb(139 92 246 / 0.25);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    .theory-videos-header {
+      margin-bottom: 3rem;
+      max-width: 42rem;
+    }
+    .theory-videos-eyebrow {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--accent-bright);
+      margin-bottom: 0.65rem;
+    }
+    .theory-videos-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(2rem, 4.2cqw, 3.4rem);
+      text-transform: uppercase;
+      line-height: 0.98;
+      color: var(--foreground-on-dark);
+    }
+    .theory-videos-sub {
+      font-family: var(--font-thai);
+      font-size: 1.02rem;
+      line-height: 1.7;
+      color: var(--foreground-on-dark-muted);
+      margin-top: 0.85rem;
+    }
+    .theory-videos-stack {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3.25rem;
+    }
+    .theory-video-card {
+      width: 100%;
+      max-width: 52rem;
+      background: linear-gradient(155deg, rgb(18 15 38 / 0.92), rgb(9 10 22 / 0.95));
+      border: 1.5px solid rgb(139 92 246 / 0.5);
+      box-shadow: 0 24px 60px rgb(0 0 0 / 0.65), 0 0 38px rgb(139 92 246 / 0.2);
+      clip-path: polygon(22px 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%, 0 22px);
+      padding: 1.75rem;
+      text-align: left;
+      transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1), border-color 250ms ease, box-shadow 350ms ease;
+    }
+    .theory-video-card:hover {
+      border-color: var(--accent-bright);
+      box-shadow: 0 28px 66px rgb(139 92 246 / 0.35), 0 0 46px rgb(59 130 246 / 0.25);
+      transform: translateY(-4px);
+    }
+    @media (max-width: 639px) {
+      .theory-video-card { padding: 1.15rem; }
+    }
+    .theory-video-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem 1rem;
+      margin-bottom: 1rem;
+    }
+    .theory-video-tag {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--accent-bright);
+    }
+    .theory-video-name {
+      font-family: var(--font-thai);
+      font-weight: 700;
+      font-size: clamp(1.2rem, 1.8cqw, 1.55rem);
+      line-height: 1.35;
+      color: var(--foreground-on-dark);
+      width: 100%;
+    }
+    .theory-video-desc {
+      font-family: var(--font-thai);
+      font-size: 0.96rem;
+      line-height: 1.65;
+      color: #d8d6ee;
+      margin-top: 0.25rem;
+    }
+    .theory-video-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #05050b;
+      border: 1px solid rgb(168 85 247 / 0.4);
+      overflow: hidden;
+      margin: 1.15rem 0;
+    }
+    .theory-video-frame iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+    .yt-facade-btn {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      cursor: pointer;
+      background: #05050b;
+    }
+    .yt-facade-thumb {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.82;
+      transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms ease;
+    }
+    .yt-facade-btn:hover .yt-facade-thumb {
+      transform: scale(1.04);
+      opacity: 0.96;
+    }
+    .yt-facade-scrim {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, rgb(9 8 22 / 0.15) 0%, rgb(5 5 11 / 0.72) 100%);
+      pointer-events: none;
+    }
+    .yt-facade-play {
+      position: relative;
+      z-index: 2;
+      width: 4.5rem;
+      height: 4.5rem;
+      border-radius: 50%;
+      background: linear-gradient(135deg, rgb(139 92 246 / 0.92), rgb(59 130 246 / 0.92));
+      border: 2px solid rgb(255 255 255 / 0.75);
+      box-shadow: 0 12px 34px rgb(0 0 0 / 0.65), 0 0 30px rgb(139 92 246 / 0.65);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease;
+    }
+    .yt-facade-btn:hover .yt-facade-play {
+      transform: scale(1.1);
+      box-shadow: 0 16px 40px rgb(0 0 0 / 0.75), 0 0 42px rgb(59 130 246 / 0.8);
+    }
+    .yt-facade-play svg {
+      width: 1.75rem;
+      height: 1.75rem;
+      margin-left: 0.22rem;
+      fill: #ffffff;
+    }
+    .yt-facade-badge {
+      position: absolute;
+      bottom: 0.85rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2;
+      padding: 0.38rem 0.9rem;
+      border-radius: 999px;
+      background: rgb(9 8 22 / 0.82);
+      border: 1px solid rgb(168 85 247 / 0.45);
+      backdrop-filter: blur(8px);
+      font-family: var(--font-thai);
+      font-size: 0.8rem;
+      color: #f3e8ff;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .theory-video-source {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem 1rem;
+      padding: 0.85rem 1.05rem;
+      background: linear-gradient(135deg, rgb(139 92 246 / 0.14), rgb(59 130 246 / 0.12));
+      border-left: 3px solid var(--accent-blue);
+      border-radius: 0 10px 10px 0;
+      font-family: var(--font-thai);
+      font-size: 0.88rem;
+      color: #e0f2fe;
+    }
+    .theory-video-source-text strong {
+      color: #c4b5fd;
+      margin-right: 0.35rem;
+    }
+    .theory-video-yt-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.42rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: linear-gradient(135deg, var(--accent), var(--accent-blue));
+      color: #ffffff;
+      transition: transform 180ms ease, box-shadow 180ms ease;
+      flex-shrink: 0;
+    }
+    .theory-video-yt-link:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 16px rgb(139 92 246 / 0.6);
+    }
+
+    /* ========================================================================
+       7. SECTION 4 — INTERACTIVE GRAVITY MODEL (VISUAL PURPLE COSMIC LAB)
+       ======================================================================== */
+    [data-model] {
+      position: relative;
+      background: linear-gradient(180deg, #f5f2ff 0%, #ede8ff 100%);
+      color: var(--foreground);
+      overflow: hidden;
+      container-type: inline-size;
+    }
+    #model-contour-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .model-inner {
+      position: relative;
+      z-index: 10;
+      max-width: 90rem;
+      margin: 0 auto;
+      padding: 5.5rem 2rem 4.5rem;
+    }
+    .model-head-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 1rem;
+    }
+    .model-eyebrow {
+      font-size: var(--type-eyebrow);
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 0.55rem;
+    }
+    .model-masthead {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(2.8rem, 6.2cqw, 5.5rem);
+      text-transform: uppercase;
+      line-height: 0.95;
+      color: var(--foreground);
+    }
+    .model-subtitle-th {
+      font-family: var(--font-thai);
+      font-size: 0.95rem;
+      color: var(--foreground-muted);
+      margin-top: 0.55rem;
+    }
+
+    /* Sleek Visual Cosmic Lab Container */
+    .sim-lab {
+      margin-top: 2rem;
+      background: #080714;
+      color: var(--foreground-on-dark);
+      border: 1.5px solid rgb(139 92 246 / 0.45);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 28px 70px rgb(88 28 135 / 0.24), 0 0 0 1px rgb(168 85 247 / 0.18);
+    }
+
+    /* Top Preset & Action Bar */
+    .sim-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.95rem 1.25rem;
+      background: linear-gradient(90deg, rgb(22 17 46 / 0.95), rgb(13 14 28 / 0.95));
+      border-bottom: 1px solid rgb(139 92 246 / 0.28);
+    }
+    .sim-presets-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+    .sim-preset-btn {
+      padding: 0.48rem 0.9rem;
+      border-radius: 999px;
+      font-family: var(--font-thai);
+      font-size: 0.8rem;
+      font-weight: 500;
+      border: 1px solid rgb(139 92 246 / 0.3);
+      background: rgb(139 92 246 / 0.08);
+      color: #d8d4f2;
+      transition: all 180ms ease;
+    }
+    .sim-preset-btn:hover {
+      border-color: var(--accent-bright);
+      background: rgb(139 92 246 / 0.22);
+      color: #ffffff;
+    }
+    .sim-preset-btn.is-active {
+      background: linear-gradient(135deg, #9333ea, #3b82f6);
+      border-color: transparent;
+      color: #ffffff;
+      font-weight: 700;
+      box-shadow: 0 0 18px rgb(147 51 234 / 0.55);
+    }
+    .sim-top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+    .sim-btn {
+      padding: 0.46rem 0.95rem;
+      border-radius: 999px;
+      font-family: var(--font-thai);
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1px solid rgb(139 92 246 / 0.55);
+      background: rgb(139 92 246 / 0.14);
+      color: #e9d5ff;
+      transition: all 160ms ease;
+    }
+    .sim-btn:hover {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 0 16px rgb(139 92 246 / 0.5);
+    }
+    .sim-btn-primary {
+      background: linear-gradient(135deg, #a855f7, #3b82f6);
+      border-color: transparent;
+      color: #ffffff;
+    }
+
+    /* Wide Visual Canvas Stage + Floating Translucent HUD */
+    .sim-canvas-wrap {
+      position: relative;
+      height: 520px;
+      background: radial-gradient(circle at 50% 50%, #151030 0%, #090814 55%, #05050a 100%);
+      overflow: hidden;
+    }
+    @media (max-width: 767px) {
+      .sim-canvas-wrap { height: 420px; }
+    }
+    #sim-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+    }
+
+    /* Floating Visual Telemetry HUD (Top-Left) */
+    .sim-hud-top {
+      position: absolute;
+      top: 1rem;
+      left: 1rem;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      max-width: 17.5rem;
+    }
+    .sim-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      align-self: flex-start;
+      padding: 0.36rem 0.85rem;
+      border-radius: 999px;
+      font-family: var(--font-thai);
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: rgb(17 14 36 / 0.82);
+      border: 1px solid rgb(168 85 247 / 0.55);
+      color: #e9d5ff;
+      backdrop-filter: blur(10px);
+    }
+    .sim-meter-card {
+      padding: 0.7rem 0.9rem;
+      border-radius: 12px;
+      background: rgb(14 12 29 / 0.78);
+      border: 1px solid rgb(139 92 246 / 0.3);
+      backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    .sim-meter-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+      font-family: var(--font-thai);
+      font-size: 0.74rem;
+      color: #c4b5fd;
+    }
+    .sim-meter-row strong {
+      font-family: "Space Grotesk", monospace;
+      color: #ffffff;
+      font-size: 0.82rem;
+    }
+    .sim-force-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgb(255 255 255 / 0.1);
+      overflow: hidden;
+    }
+    .sim-force-fill {
+      height: 100%;
+      width: 35%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #3b82f6, #a855f7, #e879f9);
+      box-shadow: 0 0 12px rgb(168 85 247 / 0.8);
+      transition: width 120ms ease;
+    }
+
+    /* Floating Visual Legend & Quick Toggles (Bottom) */
+    .sim-hud-bottom {
+      position: absolute;
+      left: 1rem;
+      right: 1rem;
+      bottom: 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+      pointer-events: none;
+    }
+    .sim-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding: 0.42rem 0.85rem;
+      border-radius: 999px;
+      background: rgb(14 12 29 / 0.78);
+      border: 1px solid rgb(139 92 246 / 0.28);
+      backdrop-filter: blur(10px);
+      font-family: var(--font-thai);
+      font-size: 0.74rem;
+      color: #d8d4f2;
+    }
+    .sim-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .sim-dot-purple { width: 9px; height: 9px; border-radius: 50%; background: #c084fc; box-shadow: 0 0 8px #a855f7; }
+    .sim-dot-blue { width: 9px; height: 9px; border-radius: 50%; background: #60a5fa; box-shadow: 0 0 8px #3b82f6; }
+
+    .sim-toggles-pill {
+      pointer-events: auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      padding: 0.36rem 0.75rem;
+      border-radius: 999px;
+      background: rgb(14 12 29 / 0.84);
+      border: 1px solid rgb(139 92 246 / 0.35);
+      backdrop-filter: blur(10px);
+    }
+    .sim-toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-family: var(--font-thai);
+      font-size: 0.73rem;
+      color: #e2e0f5;
+      cursor: pointer;
+      padding: 0.15rem 0.35rem;
+    }
+    .sim-toggle-label input { accent-color: #a855f7; }
+
+    /* Bottom Visual Control Dock (Clean Sliders + 1 Short Note) */
+    .sim-dock {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr) 1.35fr;
+      gap: 1rem;
+      padding: 1.15rem 1.35rem;
+      background: linear-gradient(180deg, #110e24, #0a0917);
+      border-top: 1px solid rgb(139 92 246 / 0.3);
+      align-items: center;
+    }
+    @media (max-width: 960px) {
+      .sim-dock { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 600px) {
+      .sim-dock { grid-template-columns: 1fr; }
+    }
+    .sim-slider-card {
+      padding: 0.75rem 0.95rem;
+      border-radius: 12px;
+      background: rgb(139 92 246 / 0.08);
+      border: 1px solid rgb(139 92 246 / 0.25);
+    }
+    .sim-control-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-thai);
+      font-size: 0.78rem;
+      color: #d8d4f2;
+      margin-bottom: 0.45rem;
+    }
+    .sim-control-head strong {
+      color: #c084fc;
+      font-family: "Space Grotesk", monospace;
+      font-size: 0.85rem;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: rgb(139 92 246 / 0.28);
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #c084fc, #3b82f6);
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 10px rgb(168 85 247 / 0.85);
+      cursor: pointer;
+    }
+    .sim-note-card {
+      padding: 0.75rem 1rem;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgb(139 92 246 / 0.16), rgb(59 130 246 / 0.12));
+      border: 1px solid rgb(168 85 247 / 0.35);
+      font-family: var(--font-thai);
+      font-size: 0.78rem;
+      line-height: 1.55;
+      color: #ede9fe;
+    }
+    .sim-note-card strong {
+      color: #c084fc;
+      display: block;
+      margin-bottom: 0.2rem;
+    }
+
+    /* Live Slider Effect Toast on Canvas */
+    .sim-live-toast {
+      position: absolute;
+      top: 1.15rem;
+      right: 1.15rem;
+      max-width: min(32rem, calc(100% - 2.3rem));
+      padding: 1.15rem 1.45rem;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgb(22 16 50 / 0.96), rgb(11 16 40 / 0.96));
+      border: 1.5px solid rgb(168 85 247 / 0.85);
+      box-shadow: 0 18px 46px rgb(0 0 0 / 0.7), 0 0 28px rgb(139 92 246 / 0.45);
+      backdrop-filter: blur(16px);
+      font-family: var(--font-thai);
+      font-size: 1.08rem;
+      line-height: 1.68;
+      color: #f8f5ff;
+      opacity: 0;
+      transform: translate3d(0, -14px, 0) scale(0.95);
+      pointer-events: none;
+      transition: opacity 260ms ease, transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 25;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.9rem;
+    }
+    .sim-live-toast.is-show {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+      pointer-events: auto;
+    }
+    .sim-live-toast strong {
+      color: #d8b4fe;
+      font-size: 1.12rem;
+    }
+    .sim-toast-close {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgb(255 255 255 / 0.1);
+      color: #e9d5ff;
+      font-size: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 150ms ease;
+    }
+    .sim-toast-close:hover {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    @media (max-width: 639px) {
+      .sim-live-toast {
+        left: 0.85rem;
+        right: 0.85rem;
+        top: 0.85rem;
+        font-size: 0.96rem;
+        padding: 0.95rem 1.1rem;
+      }
+    }
+
+    /* Floating Cosmic Audio Control Button */
+    #audio-fab {
+      position: fixed;
+      right: 1.4rem;
+      bottom: 1.4rem;
+      z-index: 95;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.65rem 1.1rem;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgb(18 14 40 / 0.92), rgb(11 16 36 / 0.92));
+      border: 1.5px solid rgb(168 85 247 / 0.65);
+      box-shadow: 0 10px 30px rgb(0 0 0 / 0.45), 0 0 20px rgb(139 92 246 / 0.35);
+      backdrop-filter: blur(12px);
+      color: #f3e8ff;
+      font-family: var(--font-thai);
+      font-size: 0.84rem;
+      font-weight: 500;
+      transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+    }
+    #audio-fab:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent-blue);
+      box-shadow: 0 14px 34px rgb(0 0 0 / 0.55), 0 0 24px rgb(59 130 246 / 0.45);
+    }
+    .audio-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2.5px;
+      height: 14px;
+    }
+    .audio-bars span {
+      width: 3px;
+      height: 5px;
+      border-radius: 2px;
+      background: #c084fc;
+      transition: height 180ms ease;
+    }
+    #audio-fab.is-playing .audio-bars span {
+      animation: eqBounce 1.1s ease-in-out infinite;
+    }
+    #audio-fab.is-playing .audio-bars span:nth-child(2) { animation-delay: 0.2s; background: #60a5fa; }
+    #audio-fab.is-playing .audio-bars span:nth-child(3) { animation-delay: 0.4s; }
+    #audio-fab.is-muted {
+      opacity: 0.72;
+      border-color: rgb(255 255 255 / 0.22);
+    }
+    @keyframes eqBounce {
+      0%, 100% { height: 4px; }
+      50% { height: 14px; }
+    }
+
+    /* Beautiful Gravity Force Guide Popup Modal */
+    .sim-guide-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      background: rgb(5 5 12 / 0.74);
+      backdrop-filter: blur(10px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 260ms ease;
+    }
+    .sim-guide-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .sim-guide-card {
+      width: 100%;
+      max-width: 46rem;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: linear-gradient(155deg, rgb(18 15 38 / 0.97), rgb(9 10 22 / 0.98));
+      border: 1.5px solid rgb(168 85 247 / 0.55);
+      box-shadow: 0 30px 80px rgb(0 0 0 / 0.75), 0 0 42px rgb(139 92 246 / 0.3);
+      border-radius: 20px;
+      padding: 1.85rem 2rem;
+      color: #ffffff;
+      transform: translate3d(0, 24px, 0) scale(0.94);
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+    .sim-guide-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid rgb(139 92 246 / 0.25);
+    }
+    .sim-guide-eyebrow {
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #c084fc;
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+    }
+    .sim-guide-title {
+      font-family: var(--font-thai);
+      font-size: 1.45rem;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+    .sim-guide-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.95rem;
+    }
+    @media (max-width: 680px) {
+      .sim-guide-grid { grid-template-columns: 1fr; }
+    }
+    .sim-guide-item {
+      padding: 1.05rem 1.15rem;
+      border-radius: 14px;
+      background: rgb(255 255 255 / 0.04);
+      border: 1px solid rgb(139 92 246 / 0.28);
+      font-family: var(--font-thai);
+      transition: border-color 180ms ease, transform 180ms ease;
+    }
+    .sim-guide-item:hover {
+      border-color: var(--accent-bright);
+      transform: translateY(-2px);
+    }
+    .sim-guide-item h4 {
+      font-size: 1.08rem;
+      font-weight: 600;
+      color: #e9d5ff;
+      margin-bottom: 0.45rem;
+    }
+    .sim-guide-item p {
+      font-size: 0.94rem;
+      line-height: 1.72;
+      color: #dbe3f0;
+    }
+    .sim-guide-item .effect-tag {
+      display: inline-block;
+      margin-top: 0.55rem;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #93c5fd;
+      background: rgb(59 130 246 / 0.14);
+      padding: 0.24rem 0.6rem;
+      border-radius: 6px;
+    }
+
+    /* Bottom Dark Band: 5-Step Cosmic Gravity Scale Strip */
+    .cosmic-scale-band {
+      position: relative;
+      z-index: 15;
+      background: var(--surface-black);
+      color: var(--foreground-on-dark);
+      padding: 4rem 2rem;
+      border-top: 1px solid var(--border-on-dark);
+    }
+    .scale-inner { max-width: 90rem; margin: 0 auto; }
+    .scale-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      font-size: var(--type-eyebrow);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--foreground-on-dark-muted);
+    }
+    .scale-strip {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0;
+    }
+    @media (max-width: 900px) {
+      .scale-strip { grid-template-columns: 1fr; gap: 1rem; }
+    }
+    .scale-step {
+      position: relative;
+      padding: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      opacity: 0;
+    }
+    .scale-step::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      right: -12px;
+      width: 24px;
+      height: 2px;
+      background-image: repeating-linear-gradient(to right, var(--accent) 0 5px, transparent 5px 10px);
+      background-size: 20px 2px;
+      opacity: 0.65;
+    }
+    .scale-step:last-child::after { display: none; }
+    @media (max-width: 900px) { .scale-step::after { display: none; } }
+    .scale-step.is-live {
+      background: rgb(139 92 246 / 0.1);
+      border: 1px solid var(--accent);
+    }
+    .scale-num {
+      font-size: var(--type-eyebrow);
+      color: var(--foreground-on-dark-muted);
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .scale-step.is-live .scale-num { color: var(--accent); font-weight: 700; }
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+      display: inline-block;
+    }
+    .scale-name {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.45rem;
+      text-transform: uppercase;
+      line-height: 1;
+    }
+    .scale-desc {
+      font-family: var(--font-thai);
+      font-size: 0.78rem;
+      color: var(--foreground-on-dark-muted);
+    }
+
+    /* ========================================================================
+       8. SECTION 5 — FOOTER (PURPLE-BLUE 16PX EDGE + INSET DARK PANEL)
+       ======================================================================== */
+    [data-footer] {
+      position: relative;
+      background: linear-gradient(135deg, var(--accent), var(--accent-blue));
+      padding: 16px;
+      container-type: inline-size;
+    }
+    .footer-panel {
+      position: relative;
+      background: var(--surface-black);
+      color: var(--foreground-on-dark);
+      overflow: hidden;
+      padding: 5rem 2.5rem 2.5rem;
+      min-height: 68vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    #footer-contour-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .footer-grid {
+      position: relative;
+      z-index: 10;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2.5rem;
+      align-items: end;
+    }
+    @media (min-width: 1024px) {
+      .footer-grid { grid-template-columns: 1.5fr 0.7fr; }
+    }
+    .footer-headline {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(3rem, 7.2cqw, 6.5rem);
+      text-transform: uppercase;
+      line-height: 0.92;
+      color: var(--foreground-on-dark);
+      will-change: transform;
+    }
+    .footer-nav-col {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      align-items: flex-start;
+    }
+    @media (min-width: 1024px) { .footer-nav-col { align-items: flex-end; } }
+    .footer-nav-link {
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: 1.7rem;
+      text-transform: uppercase;
+      line-height: 0.95;
+      color: var(--foreground-on-dark);
+      transition: color var(--duration-fast) var(--ease-entrance);
+    }
+    .footer-nav-link:hover { color: var(--accent); }
+    .footer-legal {
+      position: relative;
+      z-index: 10;
+      margin-top: 4rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid rgb(255 255 255 / 0.12);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 1rem;
+      font-size: var(--type-eyebrow);
+      text-transform: uppercase;
+      color: var(--foreground-on-dark-faint);
+      letter-spacing: 0.06em;
+    }
+  </style>
+</head>
+<body>
+  <div id="cursor-ring" aria-hidden="true"></div>
+  <!-- Floating Ambient Music & SFX Toggle -->
+  <button type="button" id="audio-fab" aria-label="เปิดหรือปิดเพลงและเสียงเอฟเฟกต์">
+    <span class="audio-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+    <span id="audio-fab-label">เสียง &amp; เพลง: รอเริ่ม</span>
+  </button>
+  <!-- ======================================================================
+       LOADING VEIL
+       ====================================================================== -->
+  <div id="loading-veil" role="status" aria-label="Loading Gravity Model">
+    <div class="veil-content" id="veil-content">
+      <div class="veil-planet-box">
+        <svg viewBox="0 0 200 200" width="128" height="128" aria-hidden="true">
+          <defs>
+            <clipPath id="planet-clip">
+              <circle cx="100" cy="100" r="54" />
+            </clipPath>
+          </defs>
+          <!-- Orbital Ring -->
+          <ellipse cx="100" cy="100" rx="88" ry="26" transform="rotate(-22 100 100)" fill="none" stroke="var(--foreground)" stroke-opacity="0.22" stroke-width="2" />
+          <!-- Faint 12% Planet Shell -->
+          <circle cx="100" cy="100" r="54" fill="var(--foreground)" fill-opacity="0.12" />
+          <!-- Solid Fill Sheet Scaling from Top -->
+          <g clip-path="url(#planet-clip)">
+            <rect id="veil-planet-fill" x="40" y="46" width="120" height="108" fill="var(--foreground)" style="transform-origin: 100px 46px; transform: scaleY(0);" />
+          </g>
+          <circle cx="176" cy="70" r="5" fill="#8b5cf6" />
+        </svg>
+      </div>
+      <div class="veil-name" id="veil-name">GRAVITY MODEL</div>
+    </div>
+    <div class="veil-meter-track" id="veil-meter-track">
+      <div class="veil-meter-fill" id="veil-meter-fill"></div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MOBILE FULL-SCREEN SHEET
+       ====================================================================== -->
+  <div id="mobile-sheet" aria-hidden="true">
+    <div class="sheet-top">
+      <a href="#top" class="masthead-logo sheet-close-trigger">
+        <span class="logo-bar"></span>
+        <span class="logo-main">GRAVITY</span>
+        <span class="logo-sub">MODEL</span>
+      </a>
+      <button class="sheet-close" id="sheet-close-btn" aria-label="Close navigation">
+        <span></span><span></span>
+      </button>
+    </div>
+    <nav class="sheet-nav" aria-label="Mobile navigation">
+      <a href="#solar" class="sheet-link sheet-close-trigger">SOLAR SYSTEM</a>
+      <a href="#theories" class="sheet-link sheet-close-trigger">THEORY</a>
+      <a href="#origins" class="sheet-link sheet-close-trigger">ORIGINS</a>
+      <a href="#kepler" class="sheet-link sheet-close-trigger">KEPLER</a>
+      <a href="#model" class="sheet-link sheet-close-trigger">[ MODEL → ]</a>
+    </nav>
+  </div>
+
+  <!-- ======================================================================
+       STICKY STACK: SECTIONS 1, 2, 3
+       ====================================================================== -->
+  <div class="sticky-stack" id="top">
+
+    <!-- LAYER 0: SECTION 1 — HERO -->
+    <div class="stack-layer-sticky stack-layer-0" data-stack-layer>
+      <div class="stack-inner" data-stack-inner>
+        <section data-hero id="hero">
+          <canvas id="hero-canvas"></canvas>
+
+          <div class="hero-content">
+            <!-- Masthead -->
+            <header class="masthead" id="hero-masthead">
+              <a href="#top" class="masthead-logo" aria-label="Gravity Model Home">
+                <span class="logo-bar"></span>
+                <span class="logo-main">GRAVITY</span>
+                <span class="logo-sub">MODEL</span>
+              </a>
+
+              <nav class="masthead-nav" aria-label="Primary">
+                <ul>
+                  <li><a href="#theories">THEORY</a></li>
+                  <li><a href="#solar">SOLAR SYSTEM</a></li>
+                  <li><a href="#origins">ORIGINS</a></li>
+                  <li><a href="#kepler">KEPLER</a></li>
+                  <li><a href="#model">MODEL</a></li>
+                </ul>
+              </nav>
+
+              <a href="#model" class="masthead-model-link">
+                <span aria-hidden="true">[&nbsp;</span>MODEL<span aria-hidden="true">&nbsp;→ ]</span>
+              </a>
+
+              <button class="masthead-burger" id="burger-btn" aria-label="Open navigation">
+                <span></span><span></span>
+              </button>
+            </header>
+
+            <!-- Hero Middle: Headline Only -->
+            <div class="hero-middle">
+              <h1 class="hero-name" id="hero-name" data-reveal-words="Developing an Interactive Learning Website to Explore Gravity Between Objects in Space.">
+                <span class="sr-only">Developing an Interactive Learning Website to Explore Gravity Between Objects in Space.</span>
+              </h1>
+            </div>
+
+            <!-- Hero Foot: Centered Chamfered CTA -->
+            <div class="hero-actions" id="hero-actions">
+              <a href="#model" class="chamfer-cta" id="hero-cta-btn">
+                <svg class="chamfer-cta-svg" viewBox="0 0 220 50" preserveAspectRatio="none" aria-hidden="true">
+                  <path d="M220 42L212.932 50H0V0H220V42Z" fill="#0d0e18" />
+                  <path class="chamfer-flood" d="M220 42L212.932 50H0V0H220V42Z" fill="var(--accent)" />
+                  <path d="M220 42L212.932 50H0V0H220V42Z" fill="none" stroke="var(--accent)" stroke-opacity="0.35" />
+                  <path d="M205 49.5H213L219.5 42V36 M212 0.5H219.5V7 M8 0.5H0.5V7 M7.5 49.5H0.5V42.5" fill="none" stroke="var(--accent)" />
+                </svg>
+                <span>Go to the model</span>
+                <svg class="chamfer-arrow" viewBox="0 0 13.7071 10.7071" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+                  <path d="M0 5.35355H13M8 10.3536L13 5.35355L8 0.353553" />
+                </svg>
+              </a>
+            </div>
+          </div>
+        </section>
+      </div>
+      <div class="stack-shade" data-stack-shade></div>
+    </div>
+
+    <!-- LAYER 1: SECTION 2 — INTERACTIVE SOLAR SYSTEM (CLICK TO ZOOM + POPUP) -->
+    <div class="stack-layer-sticky stack-layer-1" data-stack-layer>
+      <div class="stack-inner" data-stack-inner>
+        <section data-solar id="solar">
+          <canvas id="chequered-canvas"></canvas>
+          <canvas id="solar-canvas"></canvas>
+
+          <div class="solar-overlay">
+            <div class="solar-top-row">
+              <div>
+                <div class="solar-eyebrow">INTERACTIVE ORBITAL MAP // CLICK ANY PLANET TO ZOOM</div>
+                <h2 class="solar-title" data-reveal-words="SOLAR SYSTEM">
+                  <span class="sr-only">SOLAR SYSTEM</span>
+                </h2>
+                <p class="solar-subtitle-th">ระบบสุริยะและแรงดึงดูด — คลิกที่ดาวเคราะห์บนวงโคจรหรือเลือกชื่อดาวด้านขวาเพื่อซูมเข้าไปดูข้อมูล</p>
+              </div>
+              <div class="planet-pills" id="planet-pills"></div>
+            </div>
+
+            <div class="solar-hint-bar" id="solar-hint-bar">
+              ✦ คลิกที่ดาวเคราะห์ดวงใดก็ได้ เพื่อซูมเข้าไปสำรวจแรงโน้มถ่วงและความเร็วโคจร
+            </div>
+          </div>
+
+          <!-- Sleek Zoom-In Planet Popup Modal (Topic-by-Topic) -->
+          <div class="planet-modal-backdrop" id="planet-modal" aria-hidden="true">
+            <div class="planet-modal-card" id="planet-modal-card">
+              <div class="planet-modal-top">
+                <div>
+                  <span class="planet-modal-badge" id="pc-badge">PLANETARY TELEMETRY</span>
+                  <div class="planet-card-name" id="pc-name">EARTH</div>
+                  <div class="planet-card-th" id="pc-th">โลก</div>
+                </div>
+                <button type="button" class="planet-modal-close" id="planet-modal-close">✕ ซูมออก</button>
+              </div>
+
+              <!-- 3 Separate Topic Tabs -->
+              <div class="planet-topic-tabs" id="planet-topic-tabs">
+                <button type="button" class="planet-topic-tab is-active" data-topic="0">01 ข้อมูลจำเพาะ</button>
+                <button type="button" class="planet-topic-tab" data-topic="1">02 ลักษณะเด่น</button>
+                <button type="button" class="planet-topic-tab" data-topic="2">03 ทำไมไม่ตก?</button>
+              </div>
+
+              <!-- Animated Single-Topic Content Stage -->
+              <div class="planet-topic-stage" id="planet-topic-stage"></div>
+
+              <!-- Step Navigation -->
+              <div class="planet-topic-nav">
+                <button type="button" class="planet-topic-btn" id="topic-prev">← ก่อนหน้า</button>
+                <div class="planet-topic-dots" id="planet-topic-dots">
+                  <span class="planet-topic-dot is-active"></span>
+                  <span class="planet-topic-dot"></span>
+                  <span class="planet-topic-dot"></span>
+                </div>
+                <button type="button" class="planet-topic-btn" id="topic-next">ถัดไป →</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+      <div class="stack-shade" data-stack-shade></div>
+    </div>
+
+    <!-- LAYER 2: SECTION 3 — COMPREHENSIVE THEORIES TIMELINE -->
+    <div class="stack-layer-2" data-stack-layer>
+      <section data-timeline id="theories">
+        <div class="timeline-header">
+          <h2 class="timeline-title" data-reveal-words="WHY PLANETS ORBIT">
+            <span class="sr-only">WHY PLANETS ORBIT</span>
+          </h2>
+          <p class="timeline-sub" style="font-size: 1.08rem; max-width: 34rem;">
+            4 ทฤษฎีหลักที่ไขคำตอบทั้งหมดว่า <strong>ทำไมดวงอาทิตย์ที่มีแรงดึงดูดมหาศาลถึงไม่ดูดโลกและดาวเคราะห์ดวงอื่นๆ ตกลงไปชน</strong> — เรียงร้อยตั้งแต่จุดเริ่มต้นของความเร็ว ความเฉื่อย แรงดึงดูด ไปจนถึงสมดุลวงโคจร
+          </p>
+        </div>
+
+        <div class="timeline-stage" id="timeline-stage">
+          <div class="timeline-rail">
+            <div class="timeline-rail-progress" id="timeline-rail-progress"></div>
+            <div class="timeline-rail-marker" id="timeline-rail-marker"></div>
+          </div>
+          <div class="timeline-rows" id="timeline-rows"></div>
+        </div>
+
+        <!-- Centered YouTube Video References for Theories -->
+        <div class="theory-videos-section" id="theory-videos">
+          <div class="theory-videos-header">
+            <div class="theory-videos-eyebrow">VIDEO REFERENCES // วิดีโอประกอบความเข้าใจ</div>
+            <h3 class="theory-videos-title">WATCH &amp; EXPLORE ORBITS</h3>
+            <p class="theory-videos-sub">
+              รับชมวิดีโออธิบายเสริมเพื่อให้เห็นภาพชัดเจนยิ่งขึ้นว่าเหตุใดโลกจึงไม่พุ่งชนดวงอาทิตย์ และความจริงเบื้องหลังการโคจรของโลกในอวกาศ
+            </p>
+          </div>
+
+          <div class="theory-videos-stack">
+            <!-- Video 01 -->
+            <article class="theory-video-card">
+              <div class="theory-video-head">
+                <span class="theory-video-tag">VIDEO 01 // ORBITAL BALANCE</span>
+                <h4 class="theory-video-name">Why Doesn't the Earth Crash Into the Sun?</h4>
+                <p class="theory-video-desc">
+                  อธิบายพื้นฐานเรื่องแรงโน้มถ่วงและความเร็วด้านข้างที่ทำให้โลกและดาวเคราะห์ต่างๆ โคจรรอบดวงอาทิตย์ได้โดยไม่ตกลงไปชน
+                </p>
+              </div>
+              <div
+                class="theory-video-frame"
+                data-yt-player
+                data-yt-id="9g0oF0bCqV0"
+                data-yt-url="https://youtu.be/9g0oF0bCqV0?si=59opdVRSR4asXrVa"
+                data-yt-title="Why Doesn't the Earth Crash Into the Sun? — Jon Bergmann"
+              >
+                <button type="button" class="yt-facade-btn" aria-label="เล่นวิดีโอ Why Doesn't the Earth Crash Into the Sun?">
+                  <img
+                    class="yt-facade-thumb"
+                    src="https://i.ytimg.com/vi/9g0oF0bCqV0/maxresdefault.jpg"
+                    onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/9g0oF0bCqV0/hqdefault.jpg';"
+                    alt="Why Doesn't the Earth Crash Into the Sun?"
+                    loading="lazy"
+                  />
+                  <span class="yt-facade-scrim" aria-hidden="true"></span>
+                  <span class="yt-facade-play" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
+                  </span>
+                  <span class="yt-facade-badge">คลิกเพื่อรับชมวิดีโอ</span>
+                </button>
+              </div>
+              <div class="theory-video-source">
+                <div class="theory-video-source-text">
+                  <strong>ที่มา:</strong> YouTube ช่อง Jon Bergmann — "Why Doesn't the Earth Crash Into the Sun?"
+                </div>
+                <a
+                  href="https://youtu.be/9g0oF0bCqV0?si=59opdVRSR4asXrVa"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="theory-video-yt-link"
+                >
+                  เปิดดูบน YouTube ↗
+                </a>
+              </div>
+            </article>
+
+            <!-- Video 02 -->
+            <article class="theory-video-card">
+              <div class="theory-video-head">
+                <span class="theory-video-tag">VIDEO 02 // BARYCENTER &amp; GRAVITY</span>
+                <h4 class="theory-video-name">Earth Doesn't Orbit the Sun</h4>
+                <p class="theory-video-desc">
+                  เจาะลึกมุมมองที่น่าสนใจของแรงดึงดูดระหว่างมวลและจุดศูนย์กลางมวลร่วม (Barycenter) ที่แท้จริงของระบบสุริยะ
+                </p>
+              </div>
+              <div
+                class="theory-video-frame"
+                data-yt-player
+                data-yt-id="1k2vwZ70bXs"
+                data-yt-url="https://youtu.be/1k2vwZ70bXs?si=yv-DQlVC3cwf-rwU"
+                data-yt-title="Earth Doesn't Orbit the Sun — SciShow Space"
+              >
+                <button type="button" class="yt-facade-btn" aria-label="เล่นวิดีโอ Earth Doesn't Orbit the Sun">
+                  <img
+                    class="yt-facade-thumb"
+                    src="https://i.ytimg.com/vi/1k2vwZ70bXs/maxresdefault.jpg"
+                    onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/1k2vwZ70bXs/hqdefault.jpg';"
+                    alt="Earth Doesn't Orbit the Sun"
+                    loading="lazy"
+                  />
+                  <span class="yt-facade-scrim" aria-hidden="true"></span>
+                  <span class="yt-facade-play" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
+                  </span>
+                  <span class="yt-facade-badge">คลิกเพื่อรับชมวิดีโอ</span>
+                </button>
+              </div>
+              <div class="theory-video-source">
+                <div class="theory-video-source-text">
+                  <strong>ที่มา:</strong> YouTube ช่อง SciShow Space — "Earth Doesn't Orbit the Sun"
+                </div>
+                <a
+                  href="https://youtu.be/1k2vwZ70bXs?si=yv-DQlVC3cwf-rwU"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="theory-video-yt-link"
+                >
+                  เปิดดูบน YouTube ↗
+                </a>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+    </div>
+
+  </div><!-- /.sticky-stack -->
+
+  <!-- ======================================================================
+       SECTION 4 — THE INTERACTIVE GRAVITY MODEL (VISUAL PURPLE COSMIC LAB)
+       ====================================================================== -->
+  <section data-model id="model">
+    <canvas id="model-contour-canvas"></canvas>
+
+    <div class="model-inner">
+      <div class="model-head-row">
+        <div>
+          <div class="model-eyebrow">INTERACTIVE COSMIC GRAVITY LAB // REAL-TIME</div>
+          <h2 class="model-masthead" data-reveal-words="GRAVITY MODEL">
+            <span class="sr-only">GRAVITY MODEL</span>
+          </h2>
+          <p class="model-subtitle-th">
+            ลองเล่นแบบจำลองแรงดึงดูดในอวกาศ — เลือกฉาก ปรับมวล หรือ <strong>คลิกลากบนอวกาศเพื่อยิงดาวใหม่</strong>
+          </p>
+        </div>
+      </div>
+
+      <!-- Clean Visual Cosmic Lab Frame -->
+      <div class="sim-lab">
+        <!-- Top Bar: Visual Presets & Quick Actions -->
+        <div class="sim-topbar">
+          <div class="sim-presets-row">
+            <button class="sim-preset-btn is-active" data-preset="earthMoon">🌍 โลก–ดวงจันทร์</button>
+            <button class="sim-preset-btn" data-preset="kepler">🪐 วงรีเคปเลอร์</button>
+            <button class="sim-preset-btn" data-preset="binary">✨ ดาวฤกษ์คู่</button>
+            <button class="sim-preset-btn" data-preset="solar">☀️ ระบบสุริยะ 4 ดาว</button>
+            <button class="sim-preset-btn" data-preset="slingshot">🚀 แรงเหวี่ยงโน้มถ่วง</button>
+          </div>
+          <div class="sim-top-actions">
+            <button id="sim-guide-open" class="sim-btn" type="button">📘 ผลของการปรับค่า</button>
+            <button id="sim-spawn" class="sim-btn sim-btn-primary" type="button">+ ยิงดาวเพิ่ม</button>
+            <button id="sim-pause" class="sim-btn" type="button">⏸ หยุด</button>
+            <button id="sim-reset" class="sim-btn" type="button">↺ รีเซ็ต</button>
+          </div>
+        </div>
+
+        <!-- Wide Cosmic Canvas Stage with Floating Visual HUD -->
+        <div class="sim-canvas-wrap">
+          <canvas id="sim-canvas"></canvas>
+
+          <!-- Live Feedback Toast when Adjusting Sliders or Launching -->
+          <div class="sim-live-toast" id="sim-live-toast" aria-live="polite">
+            <div id="sim-live-toast-text"></div>
+            <button type="button" class="sim-toast-close" id="sim-toast-close" aria-label="ปิดข้อความ">✕</button>
+          </div>
+
+          <!-- Top-Left Compact Visual Telemetry -->
+          <div class="sim-hud-top">
+            <div class="sim-status-pill" id="tel-status">🟣 วงโคจรเสถียร</div>
+            <div class="sim-meter-card">
+              <div class="sim-meter-row">
+                <span>แรงดึงดูด (F)</span>
+                <strong id="tel-force">0.00 N</strong>
+              </div>
+              <div class="sim-force-track">
+                <div class="sim-force-fill" id="tel-force-bar"></div>
+              </div>
+              <div class="sim-meter-row">
+                <span>ความเร็ว (v) <strong id="tel-vel">0 km/s</strong></span>
+                <span>วัตถุ <strong id="tel-count">2</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Visual Legend + Compact Toggles -->
+          <div class="sim-hud-bottom">
+            <div class="sim-legend">
+              <span class="sim-legend-item"><span class="sim-dot-purple"></span>ลูกศรม่วง = แรงดึงดูด (F)</span>
+              <span class="sim-legend-item"><span class="sim-dot-blue"></span>ลูกศรฟ้า = ความเร็ว (v)</span>
+              <span class="sim-legend-item">🖱️ คลิกลากเพื่อยิงดาว</span>
+            </div>
+
+            <div class="sim-toggles-pill">
+              <label class="sim-toggle-label"><input id="chk-grid" type="checkbox" checked /><span>กริดกาลอวกาศ</span></label>
+              <label class="sim-toggle-label"><input id="chk-force" type="checkbox" checked /><span>ลูกศรแรง/เร็ว</span></label>
+              <label class="sim-toggle-label"><input id="chk-trails" type="checkbox" checked /><span>เส้นโคจร</span></label>
+              <label class="sim-toggle-label"><input id="chk-sweep" type="checkbox" /><span>พื้นที่เคปเลอร์</span></label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Visual Control Dock -->
+        <div class="sim-dock">
+          <div class="sim-slider-card">
+            <div class="sim-control-head"><span>⭐ มวลหลัก (M₁)</span><strong id="val-m1">1200</strong></div>
+            <input id="sl-m1" type="range" min="200" max="2600" step="50" value="1200" />
+          </div>
+          <div class="sim-slider-card">
+            <div class="sim-control-head"><span>🪐 มวลรอง (M₂)</span><strong id="val-m2">40</strong></div>
+            <input id="sl-m2" type="range" min="5" max="1200" step="5" value="40" />
+          </div>
+          <div class="sim-slider-card">
+            <div class="sim-control-head"><span>⚡ ความเร็วเวลา</span><strong id="val-time">1.0x</strong></div>
+            <input id="sl-time" type="range" min="0.2" max="2.5" step="0.1" value="1.0" />
+          </div>
+          <div class="sim-note-card">
+            <strong>💡 สิ่งที่กำลังเกิดขึ้น</strong>
+            <span id="sim-fact">แรงดึงดูดสีม่วงดึงดาวเข้าหาศูนย์กลาง พอดีกับความเร็วสีฟ้าที่พุ่งไปด้านข้าง จึงโคจรเป็นวงกลมเสถียร</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Beautiful Popup Modal: What Happens When You Change Forces & Mass -->
+    <div class="sim-guide-backdrop" id="sim-guide-modal" aria-hidden="true">
+      <div class="sim-guide-card" id="sim-guide-card">
+        <div class="sim-guide-head">
+          <div>
+            <div class="sim-guide-eyebrow">FORCE &amp; MOTION EFFECT GUIDE // คู่มือการทดลอง</div>
+            <h3 class="sim-guide-title">ถ้าเราเพิ่มหรือลดแรงและมวลในแบบจำลอง จะเกิดอะไรขึ้น?</h3>
+          </div>
+          <button type="button" class="planet-modal-close" id="sim-guide-close">✕ ปิดหน้าต่าง</button>
+        </div>
+
+        <div class="sim-guide-grid">
+          <div class="sim-guide-item">
+            <h4>⭐ เพิ่ม / ลด มวลหลัก (M₁)</h4>
+            <p>
+              <strong>เพิ่ม M₁:</strong> แรงดึงดูด (ลูกศรสีม่วง) จะรุนแรงขึ้นทันที ดาวที่โคจรอยู่จะถูกดึงเข้าใกล้จุดศูนย์กลางและเร่งความเร็วมากขึ้น หากเพิ่มมากเกินไปอาจดึงดาวตกลงมาชนได้<br />
+              <strong>ลด M₁:</strong> แรงดึงดูดอ่อนลง ดาวจะเหวี่ยงวงโคจรกว้างออกไป หรือหลุดลอยออกจากระบบไปเลย
+            </p>
+            <span class="effect-tag">F ∝ M₁ (แรงแปรผันตรงกับมวลหลัก)</span>
+          </div>
+
+          <div class="sim-guide-item">
+            <h4>🪐 เพิ่ม / ลด มวลรอง (M₂)</h4>
+            <p>
+              <strong>เพิ่ม M₂:</strong> ดาวรองจะเริ่มออกแรงดึงดูดกลับไปที่ดาวหลักอย่างเห็นได้ชัด ทำให้ดาวหลักไม่ได้อยู่นิ่งแต่เริ่มส่าย และหากมวลใกล้เคียงกันทั้งคู่จะหมุนรำวงรอบจุดศูนย์กลางมวลร่วมกัน<br />
+              <strong>ลด M₂:</strong> ดาวหลักแทบไม่ขยับ ดาวรองจะโคจรรอบดาวหลักอย่างเดียว
+            </p>
+            <span class="effect-tag">แรงดึงดูดกระทำซึ่งกันและกัน (Action = Reaction)</span>
+          </div>
+
+          <div class="sim-guide-item">
+            <h4>🚀 เพิ่ม / ลด ความเร็วยิงดาว (คลิกลาก)</h4>
+            <p>
+              <strong>ลากยาว (ความเร็วสูงมาก):</strong> แรงเฉื่อยชนะแรงโน้มถ่วง ดาวจะพุ่งทะลุออกจากวงโคจร (Escape Velocity)<br />
+              <strong>ลากสั้น (ความเร็วต่ำเกินไป):</strong> แรงดึงดูดชนะ ดาวจะโค้งตกลงไปชนดาวหลัก<br />
+              <strong>ลากพอดีตั้งฉาก:</strong> เกิดสมดุลตกอย่างต่อเนื่อง กลายเป็นวงโคจรวงกลมหรือวงรีเสถียร
+            </p>
+            <span class="effect-tag">v_orbit = √(GM/r) · ความเร็วสมดุลวงโคจร</span>
+          </div>
+
+          <div class="sim-guide-item">
+            <h4>🟣 สังเกตลูกศรม่วง (F) กับลูกศรฟ้า (v)</h4>
+            <p>
+              <strong>ลูกศรสีม่วง (แรงดึงดูด F):</strong> ชี้เข้าหาจุดศูนย์กลางเสมอ ยิ่งเข้าใกล้ดาวหลักลูกศรยิ่งยาว (แรงขึ้นตาม 1/r²)<br />
+              <strong>ลูกศรสีฟ้า (ความเร็ว v):</strong> ชี้ไปด้านข้างในแนวสัมผัสวงโคจร เป็นตัวช่วยพาดาวให้ "ตกพ้นขอบ" ดาวหลักไปเรื่อยๆ ไม่ตกลงไปชน
+            </p>
+            <span class="effect-tag">เปิด "พื้นที่เคปเลอร์" เพื่อดูความเร็วที่เปลี่ยนไป</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Dark Band: 5-Step Cosmic Gravity Scale -->
+    <div class="cosmic-scale-band" id="scale-band">
+      <div class="scale-inner">
+        <div class="scale-header">
+          <span>COSMIC GRAVITY SCALE // ขอบเขตของแรงโน้มถ่วงในเอกภพ</span>
+          <span style="color: var(--accent);">ACTIVE SCALE: STAR &amp; PLANETARY ORBITS</span>
+        </div>
+        <div class="scale-strip">
+          <div class="scale-step">
+            <span class="scale-num">01 // 10⁻¹⁰ M</span>
+            <span class="scale-name">ATOM</span>
+            <span class="scale-desc">แรงโน้มถ่วงอ่อนมากเมื่อเทียบกับแรงนิวเคลียร์และแม่เหล็กไฟฟ้า</span>
+          </div>
+          <div class="scale-step">
+            <span class="scale-num">02 // 10⁷ M</span>
+            <span class="scale-name">PLANET</span>
+            <span class="scale-desc">ดึงมวลสารให้เป็นทรงกลมและกักเก็บชั้นบรรยากาศไว้รอบดาว</span>
+          </div>
+          <div class="scale-step is-live">
+            <span class="scale-num"><span class="live-dot"></span> 03 // 10¹¹ M</span>
+            <span class="scale-name">STAR</span>
+            <span class="scale-desc">บีบอัดแกนไฮโดรเจนจนเกิดฟิวชันและยึดเหนี่ยวระบบสุริยะ</span>
+          </div>
+          <div class="scale-step">
+            <span class="scale-num">04 // 10²¹ M</span>
+            <span class="scale-name">GALAXY</span>
+            <span class="scale-desc">แรงโน้มถ่วงจากดาวและสสารมืดตรึงดาวหลายแสนล้านดวงไว้ด้วยกัน</span>
+          </div>
+          <div class="scale-step">
+            <span class="scale-num">05 // 10²⁴ M</span>
+            <span class="scale-name">COSMIC WEB</span>
+            <span class="scale-desc">โครงสร้างใยแมงมุมขนาดมหึมาที่เชื่อมโยงกระจุกกาแล็กซีทั่วเอกภพ</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       SECTION 5 — FOOTER (CYAN 16PX EDGE + INSET DARK PANEL)
+       ====================================================================== -->
+  <footer data-footer id="footer">
+    <div class="footer-panel">
+      <canvas id="footer-contour-canvas"></canvas>
+
+      <div class="footer-grid">
+        <div>
+          <div class="model-eyebrow" style="margin-bottom: 1rem;">GRAVITY MODEL // INTERACTIVE ASTROPHYSICS</div>
+          <h2 class="footer-headline" data-reveal-words="EXPLORE THE COSMOS">
+            <span class="sr-only">EXPLORE THE COSMOS</span>
+          </h2>
+        </div>
+
+        <nav class="footer-nav-col" aria-label="Footer navigation">
+          <a href="#top" class="footer-nav-link" data-reveal-letters="HOME"><span class="sr-only">HOME</span></a>
+          <a href="#solar" class="footer-nav-link" data-reveal-letters="SOLAR SYSTEM"><span class="sr-only">SOLAR SYSTEM</span></a>
+          <a href="#theories" class="footer-nav-link" data-reveal-letters="THEORIES"><span class="sr-only">THEORIES</span></a>
+          <a href="#model" class="footer-nav-link" data-reveal-letters="GRAVITY MODEL"><span class="sr-only">GRAVITY MODEL</span></a>
+        </nav>
+      </div>
+
+      <div class="footer-legal">
+        <span>© 2026 GRAVITY MODEL — INTERACTIVE SPACE GRAVITY SIMULATION</span>
+        <span>NEWTON · EINSTEIN · KEPLER · LIGO</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ======================================================================
+       INLINE ES MODULE ENGINE
+       ====================================================================== -->
+  <script type="module">
+    import * as THREE from 'three';
+    import Lenis from 'lenis';
+
+    // ------------------------------------------------------------------------
+    // 1. INITIAL SCROLL RESET, ROOT FONT BANDS & MOTION PREFERENCE
+    // ------------------------------------------------------------------------
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    window.scrollTo(0, 0);
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function updateWideRootFont() {
+      if (window.innerWidth > 1920) {
+        document.documentElement.style.fontSize = `${(16 * window.innerWidth) / 1920}px`;
+      } else {
+        document.documentElement.style.fontSize = '';
+      }
+    }
+    window.addEventListener('resize', updateWideRootFont);
+    updateWideRootFont();
+
+    // ------------------------------------------------------------------------
+    // 1.5 COSMIC AMBIENT MUSIC & UI SOUND EFFECTS ENGINE (WEB AUDIO API)
+    // ------------------------------------------------------------------------
+    const CosmicAudio = (() => {
+      let ctx = null;
+      let masterGain = null;
+      let musicGain = null;
+      let sfxGain = null;
+      let enabled = true;
+      let musicRunning = false;
+      let chordTimer = null;
+      let chordIdx = 0;
+      let lastSliderTick = 0;
+
+      // Soft dreamy space chords (Am9, Fmaj7, Cmaj9, Em7) in Hz
+      const CHORDS = [
+        [220.0, 261.63, 329.63, 493.88],
+        [174.61, 220.0, 261.63, 329.63],
+        [196.0, 246.94, 293.66, 392.0],
+        [164.81, 246.94, 293.66, 392.0],
+      ];
+
+      const fabBtn = document.getElementById('audio-fab');
+      const fabLabel = document.getElementById('audio-fab-label');
+
+      function updateFabUI() {
+        if (!fabBtn || !fabLabel) return;
+        if (!enabled) {
+          fabBtn.classList.remove('is-playing');
+          fabBtn.classList.add('is-muted');
+          fabLabel.textContent = 'เสียง & เพลง: ปิดอยู่';
+        } else if (musicRunning) {
+          fabBtn.classList.add('is-playing');
+          fabBtn.classList.remove('is-muted');
+          fabLabel.textContent = 'เพลงอวกาศ: เปิด';
+        } else {
+          fabBtn.classList.remove('is-playing', 'is-muted');
+          fabLabel.textContent = 'แตะเพื่อเปิดเพลง';
+        }
+      }
+
+      function ensureContext() {
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return false;
+          ctx = new AC();
+          masterGain = ctx.createGain();
+          masterGain.gain.value = enabled ? 1.0 : 0.0;
+          masterGain.connect(ctx.destination);
+
+          musicGain = ctx.createGain();
+          musicGain.gain.value = 0.28; // Clear, warm background volume
+          musicGain.connect(masterGain);
+
+          sfxGain = ctx.createGain();
+          sfxGain.gain.value = 0.38; // Crisp, audible UI sound effects
+          sfxGain.connect(masterGain);
+        }
+        if (ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        return true;
+      }
+
+      function playPadChord() {
+        if (!enabled || !ctx || ctx.state !== 'running') return;
+        const now = ctx.currentTime;
+        const notes = CHORDS[chordIdx % CHORDS.length];
+        chordIdx++;
+
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const filter = ctx.createBiquadFilter();
+          const g = ctx.createGain();
+
+          osc.type = i % 2 === 0 ? 'sine' : 'triangle';
+          osc.frequency.setValueAtTime(freq, now);
+          osc.detune.setValueAtTime((i - 1.5) * 4, now);
+
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(720, now);
+          filter.frequency.linearRampToValueAtTime(1450, now + 3.0);
+          filter.frequency.linearRampToValueAtTime(620, now + 6.5);
+
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.linearRampToValueAtTime(0.45 / notes.length, now + 1.8);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 6.8);
+
+          osc.connect(filter);
+          filter.connect(g);
+          g.connect(musicGain);
+
+          osc.start(now);
+          osc.stop(now + 7.0);
+        });
+
+        // Subtle high cosmic sparkle bell note
+        const sparkle = ctx.createOscillator();
+        const sg = ctx.createGain();
+        sparkle.type = 'sine';
+        const sparkFreq = notes[Math.floor(Math.random() * notes.length)] * 2;
+        sparkle.frequency.setValueAtTime(sparkFreq, now + 1.2);
+        sg.gain.setValueAtTime(0.0001, now + 1.2);
+        sg.gain.linearRampToValueAtTime(0.16, now + 1.35);
+        sg.gain.exponentialRampToValueAtTime(0.0001, now + 3.6);
+        sparkle.connect(sg);
+        sg.connect(musicGain);
+        sparkle.start(now + 1.2);
+        sparkle.stop(now + 3.8);
+      }
+
+      function startMusic() {
+        if (!enabled) return;
+        if (!ensureContext()) return;
+        if (!musicRunning) {
+          musicRunning = true;
+          const begin = () => {
+            if (!enabled || !musicRunning) return;
+            playPadChord();
+            if (!chordTimer) {
+              chordTimer = setInterval(playPadChord, 5400);
+            }
+          };
+          if (ctx.state === 'suspended') {
+            ctx.resume().then(begin).catch(() => {});
+          } else {
+            begin();
+          }
+          updateFabUI();
+        }
+      }
+
+      function toggle() {
+        enabled = !enabled;
+        if (enabled) {
+          ensureContext();
+          if (masterGain && ctx) {
+            masterGain.gain.setTargetAtTime(1.0, ctx.currentTime, 0.08);
+          }
+          startMusic();
+          playClick();
+        } else {
+          if (masterGain && ctx) {
+            masterGain.gain.setTargetAtTime(0.0, ctx.currentTime, 0.08);
+          }
+          if (chordTimer) {
+            clearInterval(chordTimer);
+            chordTimer = null;
+          }
+          musicRunning = false;
+        }
+        updateFabUI();
+      }
+
+      function playClick() {
+        if (!enabled || !ensureContext()) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(620, now);
+        osc.frequency.exponentialRampToValueAtTime(340, now + 0.065);
+        g.gain.setValueAtTime(0.28, now);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.07);
+        osc.connect(g);
+        g.connect(sfxGain);
+        osc.start(now);
+        osc.stop(now + 0.075);
+      }
+
+      function playPopupOpen() {
+        if (!enabled || !ensureContext()) return;
+        const now = ctx.currentTime;
+        [440, 659.25].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.065);
+          g.gain.setValueAtTime(0.0001, now + idx * 0.065);
+          g.gain.linearRampToValueAtTime(0.32, now + idx * 0.065 + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.065 + 0.28);
+          osc.connect(g);
+          g.connect(sfxGain);
+          osc.start(now + idx * 0.065);
+          osc.stop(now + idx * 0.065 + 0.3);
+        });
+      }
+
+      function playPopupClose() {
+        if (!enabled || !ensureContext()) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(480, now);
+        osc.frequency.exponentialRampToValueAtTime(260, now + 0.12);
+        g.gain.setValueAtTime(0.24, now);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.13);
+        osc.connect(g);
+        g.connect(sfxGain);
+        osc.start(now);
+        osc.stop(now + 0.14);
+      }
+
+      function playToastPop() {
+        if (!enabled || !ensureContext()) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.09);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(0.24, now + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.2);
+        osc.connect(g);
+        g.connect(sfxGain);
+        osc.start(now);
+        osc.stop(now + 0.22);
+      }
+
+      function playSliderTick() {
+        const tNow = performance.now();
+        if (tNow - lastSliderTick < 95) return;
+        lastSliderTick = tNow;
+        if (!enabled || !ensureContext()) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(760, now);
+        g.gain.setValueAtTime(0.14, now);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.035);
+        osc.connect(g);
+        g.connect(sfxGain);
+        osc.start(now);
+        osc.stop(now + 0.04);
+      }
+
+      function playLaunch() {
+        if (!enabled || !ensureContext()) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(210, now);
+        osc.frequency.exponentialRampToValueAtTime(560, now + 0.18);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(0.32, now + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+        osc.connect(g);
+        g.connect(sfxGain);
+        osc.start(now);
+        osc.stop(now + 0.24);
+      }
+
+      // Unlock audio softly on first user gesture
+      const firstGesture = () => {
+        if (enabled && !musicRunning) startMusic();
+        window.removeEventListener('pointerdown', firstGesture);
+        window.removeEventListener('keydown', firstGesture);
+      };
+      window.addEventListener('pointerdown', firstGesture, { passive: true });
+      window.addEventListener('keydown', firstGesture, { passive: true });
+
+      if (fabBtn) {
+        fabBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          toggle();
+        });
+      }
+
+      // Global subtle click SFX for buttons & navigation links
+      document.addEventListener('click', (e) => {
+        if (e.target.closest('#audio-fab')) return;
+        if (e.target.closest('button, a, label')) {
+          playClick();
+        }
+      });
+
+      updateFabUI();
+      return { playClick, playPopupOpen, playPopupClose, playToastPop, playSliderTick, playLaunch };
+    })();
+
+    // ------------------------------------------------------------------------
+    // 2. REFERENCE-COUNTED rAF TICKER + LENIS SMOOTH SCROLL
+    // ------------------------------------------------------------------------
+    const subscribers = new Set();
+    let rafId = null;
+
+    function tick(time) {
+      const snapshot = Array.from(subscribers);
+      for (const sub of snapshot) {
+        const minGap = sub.getFramerate ? sub.getFramerate() : 0;
+        if (time - sub.last > minGap) {
+          sub.last = time;
+          sub.cb(time);
+        }
+      }
+      if (subscribers.size > 0) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        rafId = null;
+      }
+    }
+
+    function subscribe(cb, getFramerate = () => 0) {
+      const entry = { cb, getFramerate, last: -Infinity };
+      subscribers.add(entry);
+      if (rafId === null) rafId = requestAnimationFrame(tick);
+      return () => {
+        subscribers.delete(entry);
+        if (subscribers.size === 0 && rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      };
+    }
+
+    let lenis = null;
+    if (!reducedMotion) {
+      lenis = new Lenis({ smoothWheel: true });
+      subscribe((time) => lenis.raf(time), () => 0);
+    }
+
+    // Smooth anchor navigation
+    document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+      anchor.addEventListener('click', (e) => {
+        const id = anchor.getAttribute('href');
+        if (!id || id === '#') return;
+        const target = document.querySelector(id);
+        if (!target) return;
+        e.preventDefault();
+        if (lenis) lenis.scrollTo(target, { offset: 0 });
+        else target.scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+
+    // ------------------------------------------------------------------------
+    // 3. DAMPED SPRING SOLVER & TEXT REVEAL ENGINE
+    // ------------------------------------------------------------------------
+    const SPRINGS = {
+      REVEAL: { tension: 90, friction: 26 },
+      ROW: { tension: 170, friction: 24 },
+      ITEM: { tension: 170, friction: 24 },
+      SHEET: { tension: 190, friction: 26 },
+      FIGURE: { tension: 200, friction: 24 },
+      TYPE: { tension: 210, friction: 24 },
+      YEAR: { tension: 190, friction: 24 },
+      COPY: { tension: 110, friction: 26 },
+      VEIL: { tension: 70, friction: 24 },
+      CLEAR: { tension: 140, friction: 26 },
+      LABEL: { tension: 110, friction: 26 },
+      PROGRESS_WAIT: { tension: 10, friction: 30 },
+      PROGRESS_READY: { tension: 170, friction: 26 },
+    };
+
+    class Spring {
+      constructor(initial = 0, config = SPRINGS.REVEAL, precision = 0.005) {
+        this.value = initial;
+        this.target = initial;
+        this.velocity = 0;
+        this.tension = config.tension;
+        this.friction = config.friction;
+        this.precision = precision;
+        this.onUpdate = null;
+        this.onRest = null;
+        this._unsub = null;
+        this._lastTime = null;
+      }
+      setConfig(config) {
+        this.tension = config.tension;
+        this.friction = config.friction;
+      }
+      set(target) {
+        this.target = target;
+        if (reducedMotion) {
+          this.value = target;
+          this.velocity = 0;
+          if (this.onUpdate) this.onUpdate(this.value);
+          if (this.onRest) this.onRest(this.value);
+          return;
+        }
+        if (!this._unsub) {
+          this._lastTime = performance.now();
+          this._unsub = subscribe((now) => {
+            const dtMs = Math.min(64, Math.max(1, now - this._lastTime));
+            this._lastTime = now;
+            const steps = Math.ceil(dtMs);
+            const h = (dtMs / steps) * 0.001;
+            for (let i = 0; i < steps; i++) {
+              const force = -this.tension * (this.value - this.target);
+              const damping = -this.friction * this.velocity;
+              const accel = force + damping;
+              this.velocity += accel * h;
+              this.value += this.velocity * h;
+            }
+            if (this.onUpdate) this.onUpdate(this.value);
+            if (Math.abs(this.velocity) < this.precision && Math.abs(this.target - this.value) < this.precision) {
+              this.value = this.target;
+              this.velocity = 0;
+              if (this.onUpdate) this.onUpdate(this.value);
+              this.stop();
+              if (this.onRest) this.onRest(this.value);
+            }
+          }, () => 0);
+        }
+      }
+      stop() {
+        if (this._unsub) {
+          this._unsub();
+          this._unsub = null;
+        }
+      }
+    }
+
+    function animateEl(el, { fromY = 1, toY = 0, fromOp = 0, toOp = 1, config = SPRINGS.REVEAL, delay = 0 } = {}) {
+      if (!el) return;
+      el.style.opacity = `${fromOp}`;
+      el.style.transform = `translate3d(0, ${fromY}rem, 0)`;
+      const run = () => {
+        const sOp = new Spring(fromOp, config, 0.002);
+        const sY = new Spring(fromY, config, 0.002);
+        const apply = () => {
+          el.style.opacity = `${sOp.value}`;
+          el.style.transform = `translate3d(0, ${sY.value}rem, 0)`;
+        };
+        sOp.onUpdate = apply;
+        sY.onUpdate = apply;
+        sOp.set(toOp);
+        sY.set(toY);
+      };
+      if (delay > 0 && !reducedMotion) setTimeout(run, delay);
+      else run();
+    }
+
+    function setupTextReveal(el, mode = 'words') {
+      if (!el) return () => {};
+      const attr = mode === 'letters' ? 'data-reveal-letters' : 'data-reveal-words';
+      const raw = el.getAttribute(attr) || el.textContent.trim();
+      const wrap = document.createElement('span');
+      wrap.className = `tx-reveal ${mode === 'letters' ? 'tx-letters' : ''}`;
+      wrap.setAttribute('aria-hidden', 'true');
+
+      const units = mode === 'letters' ? Array.from(raw) : raw.split(/\s+/);
+      const spans = units.map((unit) => {
+        const sp = document.createElement('span');
+        sp.className = 'tx-unit';
+        sp.textContent = unit === ' ' ? '\u00A0' : unit;
+        sp.style.opacity = '0';
+        sp.style.transform = `translate3d(0, ${mode === 'letters' ? 0.3 : 0.35}em, 0)`;
+        wrap.appendChild(sp);
+        return sp;
+      });
+      el.appendChild(wrap);
+
+      let played = false;
+      return (delayIn = 0, stagger = mode === 'letters' ? 28 : 75, config = SPRINGS.REVEAL) => {
+        if (played) return;
+        played = true;
+        const startY = mode === 'letters' ? 0.3 : 0.35;
+        spans.forEach((sp, i) => {
+          const go = () => {
+            const sOp = new Spring(0, config, 0.002);
+            const sY = new Spring(startY, config, 0.002);
+            const apply = () => {
+              sp.style.opacity = `${sOp.value}`;
+              sp.style.transform = `translate3d(0, ${sY.value}em, 0)`;
+            };
+            sOp.onUpdate = apply;
+            sY.onUpdate = apply;
+            sOp.set(1);
+            sY.set(0);
+          };
+          const d = delayIn + i * stagger;
+          if (d > 0 && !reducedMotion) setTimeout(go, d);
+          else go();
+        });
+      };
+    }
+
+    // Prepare Hero headline reveal (triggered on veil handover)
+    const heroNameEl = document.getElementById('hero-name');
+    const heroNameTrigger = setupTextReveal(heroNameEl, 'words');
+
+    // Auto-init other text reveals on scroll into view
+    document.querySelectorAll('[data-reveal-words]').forEach((el) => {
+      if (el.id === 'hero-name') return;
+      const trigger = setupTextReveal(el, 'words');
+      const io = new IntersectionObserver((entries) => {
+        if (entries[0].isIntersecting) {
+          trigger(80, 70, SPRINGS.REVEAL);
+          io.disconnect();
+        }
+      }, { rootMargin: '0% 0% -10% 0%' });
+      io.observe(el);
+    });
+
+    document.querySelectorAll('[data-reveal-letters]').forEach((el) => {
+      if (el.hasAttribute('data-timeline-year')) return;
+      const trigger = setupTextReveal(el, 'letters');
+      const io = new IntersectionObserver((entries) => {
+        if (entries[0].isIntersecting) {
+          trigger(60, 26, SPRINGS.TYPE);
+          io.disconnect();
+        }
+      }, { rootMargin: '0% 0% -10% 0%' });
+      io.observe(el);
+    });
+
+    // ------------------------------------------------------------------------
+    // 4. CURSOR FOLLOWER RING & MAGNETIC HERO CTA
+    // ------------------------------------------------------------------------
+    const cursorRing = document.getElementById('cursor-ring');
+    if (cursorRing && window.matchMedia('(pointer: fine)').matches && !reducedMotion) {
+      const cxSpring = new Spring(window.innerWidth / 2, { tension: 260, friction: 26 }, 0.1);
+      const cySpring = new Spring(window.innerHeight / 2, { tension: 260, friction: 26 }, 0.1);
+      const applyCursor = () => {
+        cursorRing.style.transform = `translate3d(${cxSpring.value}px, ${cySpring.value}px, 0)`;
+      };
+      cxSpring.onUpdate = applyCursor;
+      cySpring.onUpdate = applyCursor;
+
+      window.addEventListener('pointermove', (e) => {
+        cursorRing.style.opacity = '1';
+        cxSpring.set(e.clientX);
+        cySpring.set(e.clientY);
+      }, { passive: true });
+
+      document.addEventListener('pointerover', (e) => {
+        if (e.target.closest('a, button, input, label')) cursorRing.classList.add('is-hover');
+      });
+      document.addEventListener('pointerout', (e) => {
+        if (e.target.closest('a, button, input, label')) cursorRing.classList.remove('is-hover');
+      });
+    }
+
+    const heroCtaBtn = document.getElementById('hero-cta-btn');
+    if (heroCtaBtn && !reducedMotion) {
+      heroCtaBtn.addEventListener('pointermove', (e) => {
+        const r = heroCtaBtn.getBoundingClientRect();
+        const dx = (e.clientX - (r.left + r.width / 2)) * 0.16;
+        const dy = (e.clientY - (r.top + r.height / 2)) * 0.22;
+        heroCtaBtn.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+      });
+      heroCtaBtn.addEventListener('pointerleave', () => {
+        heroCtaBtn.style.transform = '';
+      });
+    }
+
+    // ------------------------------------------------------------------------
+    // 5. STICKY STACK RECEDE ENGINE (LAYERS 0 & 1)
+    // ------------------------------------------------------------------------
+    const RECEDE_SCALE = 0.9;
+    const RECEDE_SHADE = 0.55;
+    const phoneMQ = window.matchMedia('(max-width: 639px)');
+    const stackLayers = Array.from(document.querySelectorAll('[data-stack-layer]'));
+    const pinnedPairs = [];
+    for (let i = 0; i < stackLayers.length - 1; i++) {
+      const inner = stackLayers[i].querySelector('[data-stack-inner]');
+      const shade = stackLayers[i].querySelector('[data-stack-shade]');
+      if (inner && shade) pinnedPairs.push({ inner, shade, next: stackLayers[i + 1] });
+    }
+
+    let stackScheduled = false;
+    function applyStickyRecede() {
+      stackScheduled = false;
+      const view = window.innerHeight || 1;
+      const shrink = phoneMQ.matches ? 0 : 1 - RECEDE_SCALE;
+      for (const { inner, shade, next } of pinnedPairs) {
+        const p = Math.min(1, Math.max(0, 1 - next.getBoundingClientRect().top / view));
+        inner.style.transform = p > 0 && shrink > 0 ? `scale(${1 - shrink * p})` : '';
+        inner.style.willChange = p > 0 && shrink > 0 ? 'transform' : '';
+        shade.style.opacity = `${RECEDE_SHADE * p}`;
+        inner.style.visibility = p >= 1 ? 'hidden' : 'visible';
+      }
+    }
+    window.addEventListener('scroll', () => {
+      if (!stackScheduled) {
+        stackScheduled = true;
+        requestAnimationFrame(applyStickyRecede);
+      }
+    }, { passive: true });
+    window.addEventListener('resize', applyStickyRecede);
+
+    // ------------------------------------------------------------------------
+    // 6. MOBILE NAVIGATION SHEET
+    // ------------------------------------------------------------------------
+    const mobileSheet = document.getElementById('mobile-sheet');
+    const burgerBtn = document.getElementById('burger-btn');
+    const sheetCloseBtn = document.getElementById('sheet-close-btn');
+    const sheetLinks = Array.from(document.querySelectorAll('.sheet-link'));
+    let sheetOpen = false;
+
+    function openSheet() {
+      if (sheetOpen) return;
+      sheetOpen = true;
+      mobileSheet.style.display = 'flex';
+      mobileSheet.setAttribute('aria-hidden', 'false');
+      if (lenis) lenis.stop();
+      document.documentElement.style.overflow = 'hidden';
+      const sOp = new Spring(0, SPRINGS.SHEET, 0.002);
+      sOp.onUpdate = (v) => { mobileSheet.style.opacity = `${v}`; };
+      sOp.set(1);
+      sheetLinks.forEach((lnk, i) => {
+        animateEl(lnk, { fromY: 0.75, toY: 0, fromOp: 0, toOp: 1, config: SPRINGS.ITEM, delay: 120 + i * 55 });
+      });
+      sheetCloseBtn.focus();
+    }
+
+    function closeSheet() {
+      if (!sheetOpen) return;
+      sheetOpen = false;
+      mobileSheet.setAttribute('aria-hidden', 'true');
+      document.documentElement.style.overflow = '';
+      if (lenis) lenis.start();
+      const sOp = new Spring(1, SPRINGS.SHEET, 0.005);
+      sOp.onUpdate = (v) => { mobileSheet.style.opacity = `${v}`; };
+      sOp.onRest = () => { if (!sheetOpen) mobileSheet.style.display = 'none'; };
+      sOp.set(0);
+    }
+
+    burgerBtn.addEventListener('click', openSheet);
+    sheetCloseBtn.addEventListener('click', closeSheet);
+    document.querySelectorAll('.sheet-close-trigger').forEach((el) => el.addEventListener('click', closeSheet));
+    window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && sheetOpen) closeSheet(); });
+    window.addEventListener('resize', () => { if (window.innerWidth >= 1280 && sheetOpen) closeSheet(); });
+
+    // ------------------------------------------------------------------------
+    // 7. LOADING VEIL + SECTION 1 HERO THREE.JS COSMIC GRAVITY SCENE
+    // ------------------------------------------------------------------------
+    const loadingVeil = document.getElementById('loading-veil');
+    const veilContent = document.getElementById('veil-content');
+    const veilPlanetFill = document.getElementById('veil-planet-fill');
+    const veilName = document.getElementById('veil-name');
+    const veilMeterTrack = document.getElementById('veil-meter-track');
+    const veilMeterFill = document.getElementById('veil-meter-fill');
+
+    animateEl(veilName, { fromY: 0.6, toY: 0, fromOp: 0, toOp: 1, config: SPRINGS.LABEL, delay: 220 });
+
+    const veilProgress = new Spring(0, SPRINGS.PROGRESS_WAIT, 0.002);
+    veilProgress.onUpdate = (v) => {
+      const clamped = Math.min(1, Math.max(0, v));
+      veilMeterFill.style.transform = `scaleX(${clamped})`;
+      veilPlanetFill.style.transform = `scaleY(${clamped})`;
+    };
+    veilProgress.set(0.7);
+
+    let veilDone = false;
+    function triggerVeilReady() {
+      if (veilDone) return;
+      veilDone = true;
+      loadingVeil.style.pointerEvents = 'none';
+      loadingVeil.setAttribute('aria-label', 'Loaded');
+      veilProgress.setConfig(SPRINGS.PROGRESS_READY);
+      veilProgress.set(1);
+
+      // Beat 1: clear veil content & meter
+      setTimeout(() => {
+        animateEl(veilContent, { fromY: 0, toY: -0.75, fromOp: 1, toOp: 0, config: SPRINGS.CLEAR, delay: 0 });
+        const mOp = new Spring(1, SPRINGS.CLEAR, 0.002);
+        mOp.onUpdate = (v) => { veilMeterTrack.style.opacity = `${v}`; };
+        mOp.set(0);
+      }, 180);
+
+      // Beat 2: lift veil & start Hero entrance
+      setTimeout(() => {
+        const vOp = new Spring(1, SPRINGS.VEIL, 0.002);
+        vOp.onUpdate = (v) => { loadingVeil.style.opacity = `${v}`; };
+        vOp.set(0);
+
+        animateEl(document.getElementById('hero-masthead'), { fromY: 0.75, toY: 0, fromOp: 0, toOp: 1, config: SPRINGS.REVEAL, delay: 0 });
+        heroNameTrigger(160, 70, SPRINGS.REVEAL);
+        animateEl(document.getElementById('hero-actions'), { fromY: 1.0, toY: 0, fromOp: 0, toOp: 1, config: SPRINGS.REVEAL, delay: 520 });
+
+        const pollRemove = () => {
+          if (!loadingVeil.isConnected) return;
+          if (parseFloat(getComputedStyle(loadingVeil).opacity) <= 0.004) {
+            loadingVeil.remove();
+          } else {
+            requestAnimationFrame(pollRemove);
+          }
+        };
+        requestAnimationFrame(pollRemove);
+        setTimeout(() => { if (loadingVeil.isConnected) loadingVeil.remove(); }, 2500);
+      }, 540);
+    }
+
+    // Three.js Hero Gravity Well & Orbital Core
+    const heroCanvas = document.getElementById('hero-canvas');
+    let heroInView = true;
+    new IntersectionObserver((entries) => { heroInView = entries[0].isIntersecting; }).observe(document.getElementById('hero'));
+
+    try {
+      const renderer = new THREE.WebGLRenderer({ canvas: heroCanvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+      camera.position.set(0, 0.4, 8.2);
+
+      // Lighting (Purple + Blue + Crisp White Rim)
+      const ambLight = new THREE.AmbientLight(0xd8b4fe, 0.9);
+      scene.add(ambLight);
+      const keyLight = new THREE.DirectionalLight(0x8b5cf6, 2.4);
+      keyLight.position.set(5, 6, 5);
+      scene.add(keyLight);
+      const rimLight = new THREE.DirectionalLight(0x3b82f6, 2.2);
+      rimLight.position.set(-6, -3, 3);
+      scene.add(rimLight);
+
+      const heroGroup = new THREE.Group();
+      scene.add(heroGroup);
+
+      // Core Planet Sphere
+      const coreGeo = new THREE.IcosahedronGeometry(1.55, 5);
+      const coreMat = new THREE.MeshStandardMaterial({
+        color: 0x16142c,
+        metalness: 0.55,
+        roughness: 0.28,
+        emissive: 0x2e1065,
+        emissiveIntensity: 0.45,
+      });
+      const coreMesh = new THREE.Mesh(coreGeo, coreMat);
+      heroGroup.add(coreMesh);
+
+      // Wireframe Scanline Shell
+      const wireGeo = new THREE.IcosahedronGeometry(1.86, 2);
+      const wireMat = new THREE.MeshBasicMaterial({
+        color: 0x8b5cf6,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.24,
+      });
+      const wireMesh = new THREE.Mesh(wireGeo, wireMat);
+      heroGroup.add(wireMesh);
+
+      // Dual Glowing Orbital Rings
+      const ring1 = new THREE.Mesh(
+        new THREE.TorusGeometry(2.55, 0.018, 16, 120),
+        new THREE.MeshBasicMaterial({ color: 0x8b5cf6, transparent: true, opacity: 0.65 })
+      );
+      ring1.rotation.set(1.22, 0.35, 0);
+      heroGroup.add(ring1);
+
+      const ring2 = new THREE.Mesh(
+        new THREE.TorusGeometry(3.25, 0.012, 16, 120),
+        new THREE.MeshBasicMaterial({ color: 0x3b82f6, transparent: true, opacity: 0.45 })
+      );
+      ring2.rotation.set(1.05, -0.45, 0.2);
+      heroGroup.add(ring2);
+
+      // Orbiting Satellite Moon
+      const moonMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(0.16, 24, 24),
+        new THREE.MeshStandardMaterial({ color: 0x60a5fa, emissive: 0x3b82f6, emissiveIntensity: 0.9 })
+      );
+      heroGroup.add(moonMesh);
+
+      // Second Outer Orbiting Moon & Glowing Accretion Ring
+      const moonMesh2 = new THREE.Mesh(
+        new THREE.SphereGeometry(0.11, 24, 24),
+        new THREE.MeshStandardMaterial({ color: 0xe879f9, emissive: 0xa855f7, emissiveIntensity: 1.0 })
+      );
+      heroGroup.add(moonMesh2);
+
+      const ring3 = new THREE.Mesh(
+        new THREE.TorusGeometry(4.05, 0.009, 16, 140),
+        new THREE.MeshBasicMaterial({ color: 0xc084fc, transparent: true, opacity: 0.32 })
+      );
+      ring3.rotation.set(1.38, 0.18, -0.3);
+      heroGroup.add(ring3);
+
+      // 1100 Drifting Cosmic Dust Particles
+      const pCount = 1100;
+      const pPos = new Float32Array(pCount * 3);
+      for (let i = 0; i < pCount; i++) {
+        const r = 2.4 + Math.random() * 6.5;
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.acos(2 * Math.random() - 1);
+        pPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+        pPos[i * 3 + 1] = r * Math.cos(phi) * 0.55;
+        pPos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+      }
+      const pGeo = new THREE.BufferGeometry();
+      pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+      const pMat = new THREE.PointsMaterial({ color: 0x8b5cf6, size: 0.052, transparent: true, opacity: 0.62 });
+      const dustPoints = new THREE.Points(pGeo, pMat);
+      heroGroup.add(dustPoints);
+
+      let ptrX = 0, ptrY = 0;
+      window.addEventListener('pointermove', (e) => {
+        ptrX = (e.clientX / (window.innerWidth || 1) - 0.5) * 2;
+        ptrY = (e.clientY / (window.innerHeight || 1) - 0.5) * 2;
+      }, { passive: true });
+
+      function resizeHero() {
+        const w = heroCanvas.clientWidth || window.innerWidth;
+        const h = heroCanvas.clientHeight || window.innerHeight;
+        renderer.setSize(w, h, false);
+        camera.aspect = w / Math.max(1, h);
+        camera.updateProjectionMatrix();
+        heroGroup.position.x = w >= 1024 ? 2.15 : 0;
+        heroGroup.position.y = w >= 1024 ? 0.1 : -0.65;
+      }
+      window.addEventListener('resize', resizeHero);
+      resizeHero();
+
+      let heroFirstFrame = false;
+      subscribe((time) => {
+        if (!heroInView && heroFirstFrame) return;
+        const t = time * 0.001;
+        coreMesh.rotation.y = t * 0.22;
+        wireMesh.rotation.y = -t * 0.14;
+        wireMesh.rotation.x = Math.sin(t * 0.4) * 0.2;
+        wireMat.opacity = 0.16 + 0.18 * (0.5 + 0.5 * Math.sin((t / 3.1) * Math.PI * 2));
+        ring1.rotation.z = t * 0.28;
+        ring2.rotation.z = -t * 0.18;
+        ring3.rotation.z = t * 0.12;
+        dustPoints.rotation.y = t * 0.045;
+
+        const mAng = t * 0.9;
+        moonMesh.position.set(Math.cos(mAng) * 2.55, Math.sin(mAng) * 0.9, Math.sin(mAng) * 2.15);
+        const mAng2 = -t * 0.55 + 1.4;
+        moonMesh2.position.set(Math.cos(mAng2) * 3.25, -Math.sin(mAng2) * 0.75, Math.sin(mAng2) * 2.75);
+
+        camera.position.x += (ptrX * 0.55 - camera.position.x) * 0.04;
+        camera.position.y += (0.4 - ptrY * 0.4 - camera.position.y) * 0.04;
+        camera.lookAt(heroGroup.position.x * 0.35, 0, 0);
+
+        renderer.render(scene, camera);
+        if (!heroFirstFrame) {
+          heroFirstFrame = true;
+          triggerVeilReady();
+        }
+      }, () => 1000 / 60 - 2);
+    } catch (err) {
+      triggerVeilReady();
+    }
+    setTimeout(triggerVeilReady, 1200);
+
+    // ------------------------------------------------------------------------
+    // 8. SECTION 2 — CHEQUERED DISSOLVE + INTERACTIVE ZOOMABLE SOLAR SYSTEM
+    // ------------------------------------------------------------------------
+    const cheqCanvas = document.getElementById('chequered-canvas');
+    const cheqCtx = cheqCanvas.getContext('2d');
+    const solarSec = document.getElementById('solar');
+
+    function drawChequeredDissolve() {
+      const w = solarSec.clientWidth || window.innerWidth;
+      const h = 210;
+      if (cheqCanvas.width !== w || cheqCanvas.height !== h) {
+        cheqCanvas.width = w;
+        cheqCanvas.height = h;
+      }
+      cheqCtx.clearRect(0, 0, w, h);
+      const rect = solarSec.getBoundingClientRect();
+      const vh = window.innerHeight || 1;
+      const p = Math.min(1, Math.max(0, 1 - rect.top / vh));
+      const cell = w < 640 ? 22 : 30;
+      const cols = Math.ceil(w / cell);
+      const rows = Math.ceil(h / cell);
+      cheqCtx.fillStyle = '#f8f7ff';
+      for (let r = 0; r < rows; r++) {
+        const rowRatio = r / rows;
+        const threshold = (1 - p * 1.15) - rowRatio * 0.85;
+        for (let c = 0; c < cols; c++) {
+          const checker = (r + c) % 2 === 0;
+          if (threshold > 0.25 || (threshold > -0.1 && checker)) {
+            cheqCtx.fillRect(c * cell, r * cell, cell + 0.5, cell + 0.5);
+          }
+        }
+      }
+    }
+    subscribe(drawChequeredDissolve, () => 16);
+
+    // Interactive Solar System Data (Sun + 8 Planets)
+    const PLANETS = [
+      {
+        id: 'sun', name: 'THE SUN', th: 'ดวงอาทิตย์ (ดาวฤกษ์ศูนย์กลาง)',
+        badge: 'G-TYPE MAIN-SEQUENCE STAR', color: '#fbbf24', glow: '#f59e0b',
+        orbit: 0, radius: 22, speed: 0, angle: 0,
+        gravity: '274 m/s²', velocity: '220 km/s (รอบกาแล็กซี)', dist: '0 AU', period: '230 ล้านปี',
+        desc: 'ครองมวลถึง 99.86% ของทั้งระบบสุริยะ แรงโน้มถ่วงมหาศาลที่แกนกลางบีบอัดไฮโดรเจนจนเกิดปฏิกิริยานิวเคลียร์ฟิวชันและเป็นศูนย์กลางยึดเหนี่ยวดาวเคราะห์ทุกดวงไว้ในวงโคจร',
+        why: 'ดวงอาทิตย์ไม่ยุบตัวลงไปอีกเพราะแรงดันความร้อนจากปฏิกิริยานิวเคลียร์ฟิวชันที่แกนกลางดันออกสมดุลกับแรงโน้มถ่วงที่ดึงเข้า (Hydrostatic Equilibrium)',
+      },
+      {
+        id: 'mercury', name: 'MERCURY', th: 'ดาวพุธ',
+        badge: 'INNER TERRESTRIAL PLANET', color: '#cbd5e1', glow: '#94a3b8',
+        orbit: 0.14, radius: 5.5, speed: 0.85, angle: 0.4,
+        gravity: '3.70 m/s²', velocity: '47.4 km/s', dist: '0.39 AU', period: '88 วัน',
+        desc: 'ดาวเคราะห์ที่อยู่ใกล้ดวงอาทิตย์ที่สุดและมีขนาดเล็กที่สุด รับแรงดึงดูดจากดวงอาทิตย์เข้มข้นที่สุดในบรรดาดาวเคราะห์ทั้งหมด',
+        why: 'เพราะอยู่ใกล้ดวงอาทิตย์มาก แรงดึงดูดจึงมหาศาล ดาวพุธจึงต้องวิ่งด้วยความเร็วสูงถึง 47.4 กม./วินาที เพื่อสร้างสมดุลไม่ให้ถูกดูดตกลงไป',
+      },
+      {
+        id: 'venus', name: 'VENUS', th: 'ดาวศุกร์',
+        badge: 'INNER TERRESTRIAL PLANET', color: '#fde68a', glow: '#f59e0b',
+        orbit: 0.21, radius: 8, speed: 0.62, angle: 2.1,
+        gravity: '8.87 m/s²', velocity: '35.0 km/s', dist: '0.72 AU', period: '225 วัน',
+        desc: 'มีขนาดและมวลใกล้เคียงโลกมากจนได้ชื่อว่าฝาแฝดโลก แต่มีชั้นบรรยากาศคาร์บอนไดออกไซด์หนาแน่นและร้อนที่สุดในระบบสุริยะ',
+        why: 'วงโคจรของดาวศุกร์เกือบเป็นวงกลมสมบูรณ์ที่สุด โดยความเร็ว 35 กม./วินาที พอดีกับแรงโน้มถ่วงที่ระยะ 0.72 AU อย่างแม่นยำ',
+      },
+      {
+        id: 'earth', name: 'EARTH', th: 'โลก',
+        badge: 'HABITABLE ZONE PLANET', color: '#38bdf8', glow: '#3b82f6',
+        orbit: 0.29, radius: 8.8, speed: 0.48, angle: 4.0,
+        gravity: '9.81 m/s²', velocity: '29.8 km/s', dist: '1.00 AU', period: '365.25 วัน',
+        desc: 'ดาวเคราะห์แห่งสิ่งมีชีวิต มีแรงโน้มถ่วงพอเหมาะในการกักเก็บน้ำและชั้นบรรยากาศ และมีดวงจันทร์ช่วยรักษาความเสถียรของแกนโลก',
+        why: 'โลกกำลัง "ตกเข้าหาดวงอาทิตย์" ตลอดเวลา แต่ด้วยความเร็วด้านข้าง 29.8 กม./วินาที (107,000 กม./ชม.) ทำให้โลกตกโค้งพ้นขอบดวงอาทิตย์ไปเรื่อยๆ ไม่มีวันชน',
+      },
+      {
+        id: 'mars', name: 'MARS', th: 'ดาวอังคาร',
+        badge: 'INNER TERRESTRIAL PLANET', color: '#f87171', glow: '#ef4444',
+        orbit: 0.37, radius: 6.8, speed: 0.37, angle: 1.1,
+        gravity: '3.72 m/s²', velocity: '24.1 km/s', dist: '1.52 AU', period: '687 วัน',
+        desc: 'ดาวเคราะห์สีแดงที่มีภูเขาไฟสูงที่สุดในระบบสุริยะ มีแรงโน้มถ่วงเพียง 38% ของโลก และมีวงโคจรเป็นวงรีชัดเจนกว่าโลก',
+        why: 'เพราะอยู่ไกลออกไป แรงดึงดูดจากดวงอาทิตย์อ่อนลงตามกฎ 1/r² ดาวอังคารจึงใช้ความเร็วเพียง 24.1 กม./วินาที ก็เพียงพอต่อการโคจรอย่างเสถียร',
+      },
+      {
+        id: 'jupiter', name: 'JUPITER', th: 'ดาวพฤหัสบดี',
+        badge: 'GAS GIANT · GRAVITY SHIELD', color: '#fb923c', glow: '#f97316',
+        orbit: 0.52, radius: 15.5, speed: 0.22, angle: 5.2,
+        gravity: '24.79 m/s²', velocity: '13.1 km/s', dist: '5.20 AU', period: '11.9 ปี',
+        desc: 'พี่ใหญ่ของระบบสุริยะที่มีมวลมากกว่าดาวเคราะห์ดวงอื่นรวมกัน 2.5 เท่า แรงโน้มถ่วงมหาศาลของมันช่วยดูดและเบี่ยงเบนดาวหางไม่ให้พุ่งชนโลก',
+        why: 'ที่ระยะห่าง 5.2 AU แรงดึงดูดดวงอาทิตย์ลดลงเหลือเพียง ~3.7% ของที่โลกได้รับ ดาวพฤหัสจึงโคจรช้าลงเหลือ 13.1 กม./วินาที โดยไม่หลุดลอย',
+      },
+      {
+        id: 'saturn', name: 'SATURN', th: 'ดาวเสาร์',
+        badge: 'RINGED GAS GIANT', color: '#e9d5ff', glow: '#a855f7', ring: true,
+        orbit: 0.66, radius: 13, speed: 0.16, angle: 2.8,
+        gravity: '10.44 m/s²', velocity: '9.7 km/s', dist: '9.58 AU', period: '29.5 ปี',
+        desc: 'โดดเด่นด้วยระบบวงแหวนน้ำแข็งและหินขนาดมหึมา ซึ่งเกิดจากแรงไทดัลของแรงโน้มถ่วงที่ฉีกดวงจันทร์หรือดาวหางที่เข้าใกล้เกินระยะ Roche Limit',
+        why: 'อนุภาคน้ำแข็งนับพันล้านชิ้นในวงแหวนต่างโคจรรอบดาวเสาร์ด้วยหลักสมดุลความเร็วเดียวกับที่ดาวเสาร์โคจรรอบดวงอาทิตย์',
+      },
+      {
+        id: 'uranus', name: 'URANUS', th: 'ดาวยูเรนัส',
+        badge: 'ICE GIANT', color: '#67e8f9', glow: '#3b82f6',
+        orbit: 0.79, radius: 10, speed: 0.11, angle: 0.7,
+        gravity: '8.69 m/s²', velocity: '6.8 km/s', dist: '19.2 AU', period: '84 ปี',
+        desc: 'ดาวเคราะห์น้ำแข็งยักษ์ที่มีแกนหมุนเอียงถึง 98 องศา เสมือนกลิ้งไปตามวงโคจร คาดว่าเกิดจากการพุ่งชนครั้งใหญ่ในยุคก่อตัวระบบสุริยะ',
+        why: 'แม้จะอยู่ไกลถึง 2.9 พันล้านกิโลเมตร แต่แรงโน้มถ่วงของดวงอาทิตย์ยังแผ่ไปถึงและตรึงดาวยูเรนัสไว้ในวงโคจรได้อย่างมั่นคง',
+      },
+      {
+        id: 'neptune', name: 'NEPTUNE', th: 'ดาวเนปจูน',
+        badge: 'ICE GIANT · OUTER EDGE', color: '#60a5fa', glow: '#6366f1',
+        orbit: 0.91, radius: 10, speed: 0.08, angle: 3.5,
+        gravity: '11.15 m/s²', velocity: '5.4 km/s', dist: '30.1 AU', period: '165 ปี',
+        desc: 'ดาวเคราะห์ดวงแรกที่ถูกค้นพบด้วย "การคำนวณทางคณิตศาสตร์จากกฎแรงโน้มถ่วง" ก่อนจะส่องกล้องเห็นจริง เพราะแรงดึงดูดของมันไปรบกวนวงโคจรดาวยูเรนัส',
+        why: 'วิ่งช้าที่สุดในระบบสุริยะเพียง 5.4 กม./วินาที เพื่อรักษาสมดุลกับแรงดึงดูดอันแผ่วเบาของดวงอาทิตย์ที่ขอบนอกระบบ',
+      },
+    ];
+
+    const solarCanvas = document.getElementById('solar-canvas');
+    const solarCtx = solarCanvas.getContext('2d');
+    const planetPillsEl = document.getElementById('planet-pills');
+    const planetModal = document.getElementById('planet-modal');
+    const planetModalCard = document.getElementById('planet-modal-card');
+    const planetModalClose = document.getElementById('planet-modal-close');
+    const topicTabs = Array.from(document.querySelectorAll('.planet-topic-tab'));
+    const topicStage = document.getElementById('planet-topic-stage');
+    const topicDots = Array.from(document.querySelectorAll('.planet-topic-dot'));
+    const topicPrevBtn = document.getElementById('topic-prev');
+    const topicNextBtn = document.getElementById('topic-next');
+
+    let selectedPlanet = null;
+    let currentTopicIdx = 0;
+    const camZoom = new Spring(1, { tension: 120, friction: 22 }, 0.002);
+    const camOffX = new Spring(0, { tension: 120, friction: 22 }, 0.05);
+    const camOffY = new Spring(0, { tension: 120, friction: 22 }, 0.05);
+
+    // Asteroid Belt Particles
+    const beltRocks = Array.from({ length: 130 }, () => ({
+      r: 0.425 + Math.random() * 0.045,
+      ang: Math.random() * Math.PI * 2,
+      spd: 0.08 + Math.random() * 0.08,
+      sz: 0.8 + Math.random() * 1.4,
+    }));
+
+    function renderPlanetTopic(p, idx) {
+      if (!p) return;
+      currentTopicIdx = ((idx % 3) + 3) % 3;
+      topicTabs.forEach((b, i) => b.classList.toggle('is-active', i === currentTopicIdx));
+      topicDots.forEach((d, i) => d.classList.toggle('is-active', i === currentTopicIdx));
+
+      let html = '';
+      if (currentTopicIdx === 0) {
+        html = `
+          <div class="planet-topic-title">✦ 01 ข้อมูลจำเพาะทางฟิสิกส์ (TELEMETRY)</div>
+          <div class="planet-stats-grid" style="margin-bottom:0; border-bottom:none; padding-bottom:0;">
+            <div><div class="p-stat-label">แรงโน้มถ่วง (g)</div><div class="p-stat-val accent">${p.gravity}</div></div>
+            <div><div class="p-stat-label">ความเร็วโคจร (v)</div><div class="p-stat-val blue">${p.velocity}</div></div>
+            <div><div class="p-stat-label">ระยะห่างดวงอาทิตย์</div><div class="p-stat-val">${p.dist}</div></div>
+            <div><div class="p-stat-label">คาบการโคจร (T)</div><div class="p-stat-val">${p.period}</div></div>
+          </div>`;
+      } else if (currentTopicIdx === 1) {
+        html = `
+          <div class="planet-topic-title">✦ 02 ลักษณะเด่นของ${p.th}</div>
+          <p class="planet-card-desc">${p.desc}</p>`;
+      } else {
+        html = `
+          <div class="planet-topic-title">✦ 03 ทำไม${p.th}ไม่ตกลงไปในดวงอาทิตย์?</div>
+          <div class="planet-why-orbit" style="margin-top:0;">${p.why}</div>`;
+      }
+      topicStage.innerHTML = html;
+      animateEl(topicStage, { fromY: 0.45, toY: 0, fromOp: 0, toOp: 1, config: SPRINGS.ROW, delay: 0 });
+    }
+
+    function selectPlanet(planet) {
+      selectedPlanet = planet;
+      document.querySelectorAll('.planet-pill').forEach((b) => {
+        b.classList.toggle('is-active', b.dataset.pid === planet.id);
+      });
+      document.getElementById('pc-badge').textContent = planet.badge;
+      document.getElementById('pc-name').textContent = planet.name;
+      document.getElementById('pc-th').textContent = planet.th;
+      renderPlanetTopic(planet, 0);
+
+      planetModal.classList.add('is-open');
+      planetModal.setAttribute('aria-hidden', 'false');
+      camZoom.set(2.55);
+      CosmicAudio.playPopupOpen();
+
+      const sOp = new Spring(0, { tension: 210, friction: 22 }, 0.002);
+      const sX = new Spring(28, { tension: 210, friction: 22 }, 0.05);
+      const applyCard = () => {
+        planetModalCard.style.opacity = `${sOp.value}`;
+        planetModalCard.style.transform = `translate3d(${sX.value}px, 0, 0) scale(${0.92 + 0.08 * sOp.value})`;
+      };
+      sOp.onUpdate = applyCard;
+      sX.onUpdate = applyCard;
+      sOp.set(1);
+      sX.set(0);
+    }
+
+    function closePlanetModal() {
+      if (!selectedPlanet) return;
+      selectedPlanet = null;
+      CosmicAudio.playPopupClose();
+      document.querySelectorAll('.planet-pill').forEach((b) => b.classList.remove('is-active'));
+      planetModal.classList.remove('is-open');
+      planetModal.setAttribute('aria-hidden', 'true');
+      camZoom.set(1);
+      camOffX.set(0);
+      camOffY.set(0);
+    }
+
+    // Build Planet Selector Pills
+    PLANETS.forEach((p) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'planet-pill';
+      btn.dataset.pid = p.id;
+      btn.textContent = p.name;
+      btn.addEventListener('click', () => selectPlanet(p));
+      planetPillsEl.appendChild(btn);
+    });
+
+    topicTabs.forEach((b) => b.addEventListener('click', () => renderPlanetTopic(selectedPlanet, Number(b.dataset.topic))));
+    topicPrevBtn.addEventListener('click', () => renderPlanetTopic(selectedPlanet, currentTopicIdx - 1));
+    topicNextBtn.addEventListener('click', () => renderPlanetTopic(selectedPlanet, currentTopicIdx + 1));
+    planetModalClose.addEventListener('click', closePlanetModal);
+    planetModal.addEventListener('click', (e) => { if (e.target === planetModal) closePlanetModal(); });
+    window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && selectedPlanet) closePlanetModal(); });
+
+    // Click on Canvas to Select Planet
+    solarCanvas.addEventListener('click', (e) => {
+      const r = solarCanvas.getBoundingClientRect();
+      const mx = e.clientX - r.left;
+      const my = e.clientY - r.top;
+      let hit = null;
+      let minDist = Infinity;
+      for (const p of PLANETS) {
+        if (p._sx === undefined) continue;
+        const d = Math.hypot(mx - p._sx, my - p._sy);
+        if (d < Math.max(24, p.radius * camZoom.value + 14) && d < minDist) {
+          minDist = d;
+          hit = p;
+        }
+      }
+      if (hit) selectPlanet(hit);
+    });
+
+    let solarInView = false;
+    new IntersectionObserver((entries) => { solarInView = entries[0].isIntersecting; }).observe(solarSec);
+
+    subscribe((time) => {
+      if (!solarInView) return;
+      const w = solarSec.clientWidth || window.innerWidth;
+      const h = solarSec.clientHeight || window.innerHeight;
+      if (solarCanvas.width !== w || solarCanvas.height !== h) {
+        solarCanvas.width = w;
+        solarCanvas.height = h;
+      }
+
+      const t = time * 0.001;
+      const maxR = Math.min(w * 0.44, h * 0.41);
+      const baseCx = w * 0.5;
+      const baseCy = h * 0.54;
+
+      // Update orbital world positions
+      for (const p of PLANETS) {
+        const ang = p.angle + t * p.speed * 0.35;
+        p._wx = Math.cos(ang) * (p.orbit * maxR);
+        p._wy = Math.sin(ang) * (p.orbit * maxR * 0.62);
+      }
+
+      if (selectedPlanet) {
+        const focusShiftX = w > 1024 ? -w * 0.25 : (w > 900 ? -w * 0.18 : 0);
+        const focusShiftY = w > 900 ? 0 : -h * 0.18;
+        camOffX.set(-selectedPlanet._wx * camZoom.value + focusShiftX);
+        camOffY.set(-selectedPlanet._wy * camZoom.value + focusShiftY);
+      }
+
+      solarCtx.clearRect(0, 0, w, h);
+
+      // Subtle Cosmic Radial Backdrop
+      const bg = solarCtx.createRadialGradient(baseCx, baseCy, 10, baseCx, baseCy, Math.max(w, h) * 0.7);
+      bg.addColorStop(0, 'rgba(139, 92, 246, 0.16)');
+      bg.addColorStop(0.5, 'rgba(15, 16, 34, 0.4)');
+      bg.addColorStop(1, 'rgba(7, 7, 12, 0)');
+      solarCtx.fillStyle = bg;
+      solarCtx.fillRect(0, 0, w, h);
+
+      solarCtx.save();
+      solarCtx.translate(baseCx + camOffX.value, baseCy + camOffY.value);
+      solarCtx.scale(camZoom.value, camZoom.value);
+
+      // Orbit Rings
+      for (const p of PLANETS) {
+        if (p.orbit === 0) continue;
+        const isSel = selectedPlanet && selectedPlanet.id === p.id;
+        solarCtx.strokeStyle = isSel ? 'rgba(168, 85, 247, 0.78)' : 'rgba(139, 92, 246, 0.18)';
+        solarCtx.lineWidth = (isSel ? 1.8 : 1) / camZoom.value;
+        solarCtx.beginPath();
+        solarCtx.ellipse(0, 0, p.orbit * maxR, p.orbit * maxR * 0.62, 0, 0, Math.PI * 2);
+        solarCtx.stroke();
+      }
+
+      // Asteroid Belt
+      solarCtx.fillStyle = 'rgba(184, 182, 212, 0.42)';
+      for (const rock of beltRocks) {
+        const a = rock.ang + t * rock.spd * 0.25;
+        const rx = Math.cos(a) * (rock.r * maxR);
+        const ry = Math.sin(a) * (rock.r * maxR * 0.62);
+        solarCtx.beginPath();
+        solarCtx.arc(rx, ry, rock.sz / Math.sqrt(camZoom.value), 0, Math.PI * 2);
+        solarCtx.fill();
+      }
+
+      // Planets + Sun
+      for (const p of PLANETS) {
+        const px = p._wx;
+        const py = p._wy;
+        p._sx = baseCx + camOffX.value + px * camZoom.value;
+        p._sy = baseCy + camOffY.value + py * camZoom.value;
+
+        // Glow Halo
+        const g = solarCtx.createRadialGradient(px, py, p.radius * 0.2, px, py, p.radius * (p.id === 'sun' ? 3.2 : 2.3));
+        g.addColorStop(0, p.glow + 'aa');
+        g.addColorStop(0.5, p.glow + '28');
+        g.addColorStop(1, 'transparent');
+        solarCtx.fillStyle = g;
+        solarCtx.beginPath();
+        solarCtx.arc(px, py, p.radius * (p.id === 'sun' ? 3.2 : 2.3), 0, Math.PI * 2);
+        solarCtx.fill();
+
+        // Saturn Ring
+        if (p.ring) {
+          solarCtx.strokeStyle = 'rgba(233, 213, 255, 0.65)';
+          solarCtx.lineWidth = 2.5 / Math.sqrt(camZoom.value);
+          solarCtx.beginPath();
+          solarCtx.ellipse(px, py, p.radius * 2.1, p.radius * 0.7, -0.35, 0, Math.PI * 2);
+          solarCtx.stroke();
+        }
+
+        // Core Sphere
+        solarCtx.fillStyle = p.color;
+        solarCtx.beginPath();
+        solarCtx.arc(px, py, p.radius, 0, Math.PI * 2);
+        solarCtx.fill();
+
+        // Lock-on Reticle if Selected
+        if (selectedPlanet && selectedPlanet.id === p.id) {
+          const rr = p.radius + 9 + Math.sin(t * 5) * 2;
+          solarCtx.strokeStyle = '#a855f7';
+          solarCtx.lineWidth = 1.6 / camZoom.value;
+          solarCtx.beginPath();
+          solarCtx.arc(px, py, rr, 0, Math.PI * 2);
+          solarCtx.stroke();
+        }
+
+        // Crisp Label
+        solarCtx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+        solarCtx.font = `600 ${Math.max(8, 10 / Math.sqrt(camZoom.value))}px "Space Grotesk", sans-serif`;
+        solarCtx.textAlign = 'center';
+        solarCtx.fillText(p.name, px, py + p.radius + 14 / Math.sqrt(camZoom.value));
+      }
+
+      solarCtx.restore();
+    }, () => 1000 / 60 - 2);
+
+    // ------------------------------------------------------------------------
+    // 9. SECTION 3 — 4 CORE THEORIES TIMELINE + LIVE ANIMATED CANVASES
+    // ------------------------------------------------------------------------
+    const THEORIES = [
+      {
+        id: 'origins',
+        year: '1755',
+        tag: 'THEORY 01 // NEBULAR HYPOTHESIS (KANT & LAPLACE)',
+        title: 'กำเนิดดาวฤกษ์ และทฤษฎีการเกิดระบบสุริยะ (ที่มาของ "ความเร็ว")',
+        formula: 'L = m · v · r (การอนุรักษ์โมเมนตัมเชิงมุม)',
+        desc: 'ในปี 1755 อิมมานูเอล คานท์ เสนอสมมติฐานเนบิวลาอธิบายว่าเมื่อ 4.6 พันล้านปีก่อน กลุ่มเมฆก๊าซและฝุ่นเนบิวลาเริ่มยุบตัวด้วยแรงโน้มถ่วงจนแกนกลางร้อนจัดเกิดเป็นดวงอาทิตย์ ขณะเดียวกันการยุบตัวทำให้กลุ่มก๊าซที่เหลือหมุนเร็วขึ้นและแผ่แบนเป็นจานกำเนิดดาวเคราะห์ (Protoplanetary Disk) เหมือนนักสเก็ตน้ำแข็งที่หุบแขนแล้วหมุนเร็วขึ้น',
+        why: 'เพราะเหตุนี้ ดาวเคราะห์ทุกดวงรวมถึงโลกจึงไม่ได้เกิดมาอยู่นิ่งๆ แต่ได้รับ "ความเร็วเริ่มต้นด้านข้าง" ติดตัวมาตั้งแต่ตอนก่อตัว ซึ่งเป็นต้นทุนสำคัญที่ทำให้โลกไม่ตกลงไปในดวงอาทิตย์ตั้งแต่วันแรก',
+        anim: 'disk',
+      },
+      {
+        id: 't-newton-motion',
+        year: '1687',
+        tag: 'THEORY 02 // NEWTON’S LAWS OF MOTION (PRINCIPIA)',
+        title: 'กฎการเคลื่อนที่ของเซอร์ไอแซก นิวตัน (เหตุผลที่โลก "ไม่หยุดนิ่ง")',
+        formula: 'ΣF = 0 ⇒ v = Constant (กฎความเฉื่อย)',
+        desc: 'ในปี 1687 เซอร์ไอแซก นิวตัน ตีพิมพ์กฎการเคลื่อนที่ข้อที่ 1 (กฎความเฉื่อย) ระบุว่าวัตถุที่กำลังเคลื่อนที่จะยังคงเคลื่อนที่ต่อไปเป็นเส้นตรงด้วยความเร็วคงที่ หากไม่มีแรงภายนอกมาต้าน ในอวกาศอันเวิ้งว้างแทบไม่มีอากาศหรือแรงเสียดทานมาเบรกดาวเคราะห์เลย',
+        why: 'ความเร็วด้านข้างที่โลกได้มาตั้งแต่ตอนกำเนิดระบบสุริยะจึงยังคงอยู่ตลอดหลายพันล้านปี โลกจึงไม่เคยหยุดนิ่งและพยายามพุ่งไปข้างหน้าเป็นเส้นตรงตลอดเวลา ไม่ยอมตกลงไปตรงๆ หาดวงอาทิตย์',
+        anim: 'cannon',
+      },
+      {
+        id: 't-gravity',
+        year: '1687',
+        tag: 'THEORY 03 // LAW OF UNIVERSAL GRAVITATION',
+        title: 'ทฤษฎีแรงดึงดูดระหว่างมวล (เหตุผลที่โลก "ไม่หลุดลอยไป")',
+        formula: 'F = G · (m₁ · m₂) / r²',
+        desc: 'กฎความโน้มถ่วงสากลของนิวตันในปี 1687 อธิบายว่าวัตถุทุกชนิดที่มีมวลจะดึงดูดกัน โดยแรงแปรผันตรงกับมวลและแปรผกผันกับระยะห่างยกกำลังสอง ดวงอาทิตย์ซึ่งครองมวลถึง 99.86% ของระบบสุริยะจึงสร้างแรงดึงดูดมหาศาลแผ่ออกไปทุกทิศทาง',
+        why: 'หากไม่มีแรงโน้มถ่วง โลกจะพุ่งเป็นเส้นตรงหลุดหายไปในอวกาศมืดมิด แต่แรงดึงดูดจากดวงอาทิตย์ทำหน้าที่เสมือน "เชือกล่องหน" คอยดึงรั้งโลกให้เบนทิศทางโค้งเข้าหาดวงอาทิตย์ตลอดเวลา โลกจึงไม่หลุดลอยไปไหน',
+        anim: 'newton',
+      },
+      {
+        id: 'kepler',
+        year: '1609',
+        tag: 'THEORY 04 // KEPLER’S LAWS OF PLANETARY MOTION',
+        title: 'กลศาสตร์วงโคจร และกฎของเคปเลอร์ (เหตุผลที่ "ไม่ตกลงไปชน")',
+        formula: 'v = √(G·M / r)  ·  T² = a³',
+        desc: 'ในปี 1609 โยฮันเนส เคปเลอร์ ค้นพบว่าดาวเคราะห์โคจรเป็นวงรีและกวาดพื้นที่ได้เท่ากันในเวลาที่เท่ากัน เมื่อ "ความเร็วด้านข้างจากความเฉื่อย" สมดุลกับ "แรงดึงดูดเข้าสู่ศูนย์กลาง" โลกจะอยู่ในสภาวะการตกอย่างต่อเนื่อง (Continuous Freefall) โค้งพ้นขอบดวงอาทิตย์ไปเสมอ',
+        why: 'ทุกครั้งที่ดาวเคราะห์ถูกดึงเข้าใกล้ดวงอาทิตย์มากขึ้น แรงโน้มถ่วงจะยิ่งเร่งให้ดาววิ่งเร็วขึ้น (กฎข้อที่ 2 ของเคปเลอร์) จนสามารถเหวี่ยงตัวโค้งพ้นขอบดวงอาทิตย์ออกไปได้เสมอ จึงโคจรอยู่ได้ชั่วนิรันดร์โดยไม่ตกลงไปชน',
+        anim: 'kepler',
+      },
+    ];
+
+    const timelineRowsEl = document.getElementById('timeline-rows');
+    const timelineCanvases = [];
+    const timelineScrubItems = [];
+
+    THEORIES.forEach((item, idx) => {
+      const row = document.createElement('article');
+      row.className = 'timeline-row';
+      if (item.id === 'origins' || item.id === 'kepler') row.id = item.id;
+
+      const isOdd = idx % 2 === 0;
+      const plateLabels = {
+        disk: ['LIVE SIMULATION // 01', 'PROTOPLANETARY DISK'],
+        cannon: ['LIVE SIMULATION // 02', 'INERTIA & ESCAPE'],
+        newton: ['LIVE SIMULATION // 03', 'GRAVITY WELL F = Gm₁m₂/r²'],
+        kepler: ['LIVE SIMULATION // 04', 'EQUAL AREAS · T² = a³'],
+      };
+      const [hudLeft, hudRight] = plateLabels[item.anim] || ['LIVE VISUAL', 'ASTROPHYSICS'];
+      const plateHTML = `
+        <div class="${isOdd ? 'timeline-col-left' : 'timeline-col-right'} timeline-plate-wrap">
+          <div class="timeline-plate">
+            <div class="timeline-plate-fill">
+              <canvas class="theory-mini-canvas timeline-plate-media" data-anim="${item.anim}"></canvas>
+            </div>
+            <div class="timeline-plate-hud">
+              <span class="timeline-plate-pill">${hudLeft}</span>
+              <span class="timeline-plate-pill" style="border-color: rgb(59 130 246 / 0.5); color: #bfdbfe;">${hudRight}</span>
+            </div>
+          </div>
+        </div>`;
+      const metaHTML = `
+        <div class="${isOdd ? 'timeline-col-right' : 'timeline-col-left'} timeline-meta-wrap">
+          <div class="timeline-meta">
+            <div class="timeline-year" data-timeline-year data-reveal-letters="${item.year}">
+              <span class="sr-only">${item.year}</span>
+            </div>
+            <div class="timeline-copy-block">
+              <span class="timeline-tag">${item.tag}</span>
+              <h3 class="timeline-row-title">${item.title}</h3>
+              <span class="timeline-formula">${item.formula}</span>
+              <p class="timeline-row-desc">${item.desc}</p>
+              <div class="timeline-why-box">
+                <strong>✦ เชื่อมโยงกับเรื่องนี้ (ทำไมดวงอาทิตย์ไม่ดูดดาวตกลงไป?)</strong>
+                ${item.why}
+              </div>
+            </div>
+          </div>
+        </div>`;
+
+      row.innerHTML = isOdd ? plateHTML + metaHTML : metaHTML + plateHTML;
+      timelineRowsEl.appendChild(row);
+
+      const yearEl = row.querySelector('[data-timeline-year]');
+      const copyBlock = row.querySelector('.timeline-copy-block');
+      const mediaEl = row.querySelector('.timeline-plate-media');
+      const yearTrigger = setupTextReveal(yearEl, 'letters');
+
+      timelineScrubItems.push({ row, mediaEl });
+
+      // Row enters view (rootMargin 0% 0% -25% 0%, once):
+      // - Year letter by letter (letterStagger 26, YEAR {190, 24}, forward)
+      // - Copy block rise {0, translateY(0.75rem)} -> {1, 0} with COPY {110, 26} at +220ms
+      const io = new IntersectionObserver((entries) => {
+        if (entries[0].isIntersecting) {
+          row.classList.add('is-inview');
+          yearTrigger(0, 26, SPRINGS.YEAR);
+          animateEl(copyBlock, {
+            fromY: 0.75,
+            toY: 0,
+            fromOp: 0,
+            toOp: 1,
+            config: SPRINGS.COPY,
+            delay: 220,
+          });
+          io.disconnect();
+        }
+      }, { rootMargin: '0% 0% -25% 0%' });
+      io.observe(row);
+
+      // Hover dim other rows
+      row.addEventListener('pointerenter', () => timelineRowsEl.classList.add('has-hover'));
+      row.addEventListener('pointerleave', () => timelineRowsEl.classList.remove('has-hover'));
+
+      const cvs = row.querySelector('.theory-mini-canvas');
+      timelineCanvases.push({ cvs, ctx: cvs.getContext('2d'), anim: item.anim, inView: false });
+      new IntersectionObserver((entries) => {
+        timelineCanvases[idx].inView = entries[0].isIntersecting;
+      }, { threshold: 0.05 }).observe(cvs);
+    });
+
+    // Timeline Progress Rail, Plate Media Scrub ("top bottom" -> "top center": top -10% -> 0%) & Rotating Marker
+    const timelineStage = document.getElementById('timeline-stage');
+    const railProgress = document.getElementById('timeline-rail-progress');
+    const railMarker = document.getElementById('timeline-rail-marker');
+
+    subscribe((time) => {
+      // Update rail progress
+      const rect = timelineStage.getBoundingClientRect();
+      const vh = window.innerHeight || 1;
+      const p = Math.min(1, Math.max(0, (vh * 0.5 - rect.top) / Math.max(1, rect.height)));
+      railProgress.style.transform = `scaleY(${p})`;
+      railMarker.style.transform = `translate3d(0, ${p * rect.height}px, 0) rotate(${p * 1800}deg)`;
+
+      // Second scrub inside each plate fill ("top bottom" -> "top center"): moves content top from -10% to 0%
+      if (!reducedMotion) {
+        for (const { row, mediaEl } of timelineScrubItems) {
+          const r = row.getBoundingClientRect();
+          const scrubP = Math.min(1, Math.max(0, (vh - r.top) / (vh * 0.5)));
+          mediaEl.style.top = `${-10 + scrubP * 10}%`;
+        }
+      }
+
+      // Render Epic 60fps Live Astrophysics Visualizations for All 4 Theory Plates
+      const t = time * 0.001;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      for (const entry of timelineCanvases) {
+        if (!entry.inView) continue;
+        const { cvs, ctx, anim } = entry;
+        const cw = Math.max(320, Math.floor(cvs.clientWidth || 540));
+        const ch = Math.max(200, Math.floor(cvs.clientHeight || 340));
+        if (cvs.width !== cw * dpr || cvs.height !== ch * dpr) {
+          cvs.width = cw * dpr;
+          cvs.height = ch * dpr;
+        }
+        ctx.save();
+        ctx.scale(dpr, dpr);
+
+        const cx = cw * 0.5;
+        const cy = ch * 0.48;
+
+        // Deep Space Nebula Backdrop
+        const bg = ctx.createRadialGradient(cx, cy, 12, cx, cy, cw * 0.65);
+        bg.addColorStop(0, '#22144d');
+        bg.addColorStop(0.5, '#0c0b1e');
+        bg.addColorStop(1, '#05050b');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, cw, ch);
+
+        // Deterministic Crisp Starfield
+        for (let s = 0; s < 55; s++) {
+          const sx = ((s * 97.3 + 23) % 100) * 0.01 * cw;
+          const sy = ((s * 53.7 + 11) % 100) * 0.01 * ch;
+          const tw = 0.35 + 0.65 * Math.sin(t * 2.2 + s * 1.7);
+          ctx.fillStyle = s % 3 === 0 ? `rgba(196, 181, 253, ${tw * 0.85})` : `rgba(255, 255, 255, ${tw * 0.7})`;
+          ctx.beginPath();
+          ctx.arc(sx, sy, s % 5 === 0 ? 1.5 : 0.9, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        if (anim === 'disk') {
+          // THEORY 01: Swirling 3D Protoplanetary Accretion Disk (Conservation of Angular Momentum)
+          const tilt = 0.44;
+          // Nebula Outer Halo
+          const neb = ctx.createRadialGradient(cx, cy, 10, cx, cy, cw * 0.44);
+          neb.addColorStop(0, 'rgba(251, 191, 36, 0.36)');
+          neb.addColorStop(0.35, 'rgba(168, 85, 247, 0.25)');
+          neb.addColorStop(0.7, 'rgba(59, 130, 246, 0.12)');
+          neb.addColorStop(1, 'transparent');
+          ctx.fillStyle = neb;
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, cw * 0.45, cw * 0.45 * tilt, -0.14, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Spiral Dust & Gas Streams
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(-0.14);
+          for (let i = 0; i < 190; i++) {
+            const norm = i / 190;
+            const r = 24 + norm * (cw * 0.36);
+            const omega = 2.6 / Math.pow(norm + 0.22, 0.75);
+            const ang = (i * 2.39996) + t * omega * 0.55;
+            const x = Math.cos(ang) * r;
+            const y = Math.sin(ang) * r * tilt;
+            const sz = 1.1 + (1 - norm) * 2.2;
+            const col = norm < 0.28 ? '#fde68a' : (norm < 0.65 ? '#c084fc' : '#60a5fa');
+            ctx.fillStyle = col;
+            ctx.globalAlpha = 0.35 + (1 - norm) * 0.65;
+            ctx.beginPath();
+            ctx.arc(x, y, sz, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+
+          // 3 Protoplanets Forming with Luminous Velocity Trails
+          const protoRadii = [cw * 0.16, cw * 0.25, cw * 0.34];
+          const protoColors = ['#38bdf8', '#c084fc', '#f472b6'];
+          protoRadii.forEach((pr, idx) => {
+            ctx.strokeStyle = 'rgba(168, 85, 247, 0.25)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, pr, pr * tilt, 0, 0, Math.PI * 2);
+            ctx.stroke();
+
+            const pAng = t * (1.5 - idx * 0.35) + idx * 2.1;
+            const px = Math.cos(pAng) * pr;
+            const py = Math.sin(pAng) * pr * tilt;
+            // Velocity tangent arrow
+            const tx = -Math.sin(pAng) * 26;
+            const ty = Math.cos(pAng) * 26 * tilt;
+            ctx.strokeStyle = '#60a5fa';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(px, py);
+            ctx.lineTo(px + tx, py + ty);
+            ctx.stroke();
+
+            ctx.fillStyle = protoColors[idx];
+            ctx.shadowColor = protoColors[idx];
+            ctx.shadowBlur = 12;
+            ctx.beginPath();
+            ctx.arc(px, py, 4.5 + idx * 0.8, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.shadowBlur = 0;
+          });
+
+          // Central Blazing Protostar
+          const sunG = ctx.createRadialGradient(0, 0, 2, 0, 0, 34);
+          sunG.addColorStop(0, '#ffffff');
+          sunG.addColorStop(0.35, '#fbbf24');
+          sunG.addColorStop(0.7, 'rgba(245, 158, 11, 0.35)');
+          sunG.addColorStop(1, 'transparent');
+          ctx.fillStyle = sunG;
+          ctx.beginPath();
+          ctx.arc(0, 0, 34 + Math.sin(t * 4) * 2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+        } else if (anim === 'cannon') {
+          // THEORY 02: Newton's Inertia & Orbital Velocity (Why Earth Never Stops)
+          const orbitR = Math.min(cw, ch) * 0.31;
+
+          // Faint Reference Orbit Ring
+          ctx.strokeStyle = 'rgba(168, 85, 247, 0.35)';
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([5, 5]);
+          ctx.beginPath();
+          ctx.arc(cx, cy, orbitR, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Central Sun with Corona
+          const sg = ctx.createRadialGradient(cx, cy, 4, cx, cy, 38);
+          sg.addColorStop(0, '#ffffff');
+          sg.addColorStop(0.35, '#fbbf24');
+          sg.addColorStop(0.75, 'rgba(245, 158, 11, 0.28)');
+          sg.addColorStop(1, 'transparent');
+          ctx.fillStyle = sg;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 38, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Orbiting Earth + Straight-Line Inertia Ghost Path
+          const ang = t * 0.95;
+          const ex = cx + Math.cos(ang) * orbitR;
+          const ey = cy + Math.sin(ang) * orbitR;
+          const vx = -Math.sin(ang);
+          const vy = Math.cos(ang);
+
+          // Glowing Trail Arc Behind Earth
+          for (let k = 1; k <= 28; k++) {
+            const a2 = ang - k * 0.045;
+            ctx.fillStyle = `rgba(56, 189, 248, ${(1 - k / 28) * 0.7})`;
+            ctx.beginPath();
+            ctx.arc(cx + Math.cos(a2) * orbitR, cy + Math.sin(a2) * orbitR, 2.8 * (1 - k / 32), 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Dashed Straight-Line Inertia Path (if no gravity)
+          ctx.strokeStyle = 'rgba(96, 165, 250, 0.75)';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([6, 4]);
+          ctx.beginPath();
+          ctx.moveTo(ex, ey);
+          ctx.lineTo(ex + vx * 85, ey + vy * 85);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Velocity Vector Arrow (Blue)
+          ctx.strokeStyle = '#38bdf8';
+          ctx.fillStyle = '#38bdf8';
+          ctx.lineWidth = 2.6;
+          const vEndX = ex + vx * 56;
+          const vEndY = ey + vy * 56;
+          ctx.beginPath();
+          ctx.moveTo(ex, ey);
+          ctx.lineTo(vEndX, vEndY);
+          ctx.stroke();
+          const vHeadAng = Math.atan2(vy, vx);
+          ctx.beginPath();
+          ctx.moveTo(vEndX, vEndY);
+          ctx.lineTo(vEndX - 9 * Math.cos(vHeadAng - 0.45), vEndY - 9 * Math.sin(vHeadAng - 0.45));
+          ctx.lineTo(vEndX - 9 * Math.cos(vHeadAng + 0.45), vEndY - 9 * Math.sin(vHeadAng + 0.45));
+          ctx.closePath();
+          ctx.fill();
+
+          // Gravity Pull Vector Toward Sun (Purple)
+          const gEndX = ex + ((cx - ex) / orbitR) * 46;
+          const gEndY = ey + ((cy - ey) / orbitR) * 46;
+          ctx.strokeStyle = '#c084fc';
+          ctx.fillStyle = '#c084fc';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.moveTo(ex, ey);
+          ctx.lineTo(gEndX, gEndY);
+          ctx.stroke();
+
+          // Glowing Earth
+          ctx.shadowColor = '#38bdf8';
+          ctx.shadowBlur = 16;
+          ctx.fillStyle = '#38bdf8';
+          ctx.beginPath();
+          ctx.arc(ex, ey, 9.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.shadowBlur = 0;
+
+          // Labels
+          ctx.font = '700 11px "Space Grotesk", sans-serif';
+          ctx.fillStyle = '#93c5fd';
+          ctx.fillText('INERTIA (v = CONST)', vEndX + 8, vEndY + 4);
+          ctx.fillStyle = '#d8b4fe';
+          ctx.fillText('GRAVITY (F)', gEndX + 8, gEndY + 4);
+
+        } else if (anim === 'newton') {
+          // THEORY 03: Warped 3D Spacetime Gravity Well + Pulsing Force Tether
+          const cols = 18, rows = 11;
+          const gx0 = cw * 0.08, gy0 = ch * 0.14;
+          const gw = cw * 0.84, gh = ch * 0.68;
+
+          ctx.strokeStyle = 'rgba(139, 92, 246, 0.34)';
+          ctx.lineWidth = 1;
+          const warpPt = (u, v) => {
+            const px = gx0 + u * gw;
+            const py = gy0 + v * gh;
+            const dx = px - cx;
+            const dy = py - cy;
+            const d = Math.hypot(dx, dy);
+            const dip = 44 * Math.exp(-(d * d) / (cw * cw * 0.032));
+            return [px, py + dip];
+          };
+          ctx.beginPath();
+          for (let r = 0; r <= rows; r++) {
+            for (let c = 0; c <= cols; c++) {
+              const [wx, wy] = warpPt(c / cols, r / rows);
+              if (c === 0) ctx.moveTo(wx, wy); else ctx.lineTo(wx, wy);
+            }
+          }
+          for (let c = 0; c <= cols; c++) {
+            for (let r = 0; r <= rows; r++) {
+              const [wx, wy] = warpPt(c / cols, r / rows);
+              if (r === 0) ctx.moveTo(wx, wy); else ctx.lineTo(wx, wy);
+            }
+          }
+          ctx.stroke();
+
+          // Pulsing Gravity Ripples from Mass M1
+          for (let wv = 0; wv < 3; wv++) {
+            const pR = ((t * 42 + wv * 48) % 140) + 18;
+            ctx.strokeStyle = `rgba(168, 85, 247, ${(1 - pR / 158) * 0.65})`;
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.ellipse(cx, cy + 26, pR, pR * 0.45, 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // Sun Sitting Deep in the Gravity Well
+          const sg = ctx.createRadialGradient(cx, cy + 22, 4, cx, cy + 22, 34);
+          sg.addColorStop(0, '#ffffff');
+          sg.addColorStop(0.4, '#fbbf24');
+          sg.addColorStop(0.8, 'rgba(168, 85, 247, 0.4)');
+          sg.addColorStop(1, 'transparent');
+          ctx.fillStyle = sg;
+          ctx.beginPath();
+          ctx.arc(cx, cy + 22, 34, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Orbiting Planet M2 on the Rim
+          const oAng = t * 0.85;
+          const ox = cx + Math.cos(oAng) * (cw * 0.3);
+          const oy = cy + 6 + Math.sin(oAng) * (ch * 0.22);
+
+          // Luminous Gravity Tether Beam
+          const beam = ctx.createLinearGradient(cx, cy + 22, ox, oy);
+          beam.addColorStop(0, 'rgba(251, 191, 36, 0.85)');
+          beam.addColorStop(0.5, 'rgba(168, 85, 247, 0.95)');
+          beam.addColorStop(1, 'rgba(56, 189, 248, 0.85)');
+          ctx.strokeStyle = beam;
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy + 22);
+          ctx.lineTo(ox, oy);
+          ctx.stroke();
+
+          ctx.shadowColor = '#60a5fa';
+          ctx.shadowBlur = 16;
+          ctx.fillStyle = '#38bdf8';
+          ctx.beginPath();
+          ctx.arc(ox, oy, 9, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.shadowBlur = 0;
+
+          ctx.font = '700 11px "Space Grotesk", sans-serif';
+          ctx.fillStyle = '#fde68a';
+          ctx.fillText('M₁ (99.86%)', cx - 32, cy + 66);
+          ctx.fillStyle = '#e9d5ff';
+          ctx.fillText('F = G·m₁m₂ / r²', (cx + ox) * 0.5 - 36, (cy + 22 + oy) * 0.5 - 10);
+
+        } else if (anim === 'kepler') {
+          // THEORY 04: Kepler's Elliptical Orbit & Equal-Area Sweeps
+          const a = cw * 0.36;
+          const b = ch * 0.28;
+          const cFocus = Math.sqrt(Math.max(1, a * a - b * b));
+          const sunX = cx - cFocus * 0.72;
+          const sunY = cy;
+
+          // Draw 2 Contrasting Equal-Area Wedges (Perihelion Fast vs Aphelion Slow)
+          const drawWedge = (startE, endE, fill, stroke) => {
+            ctx.beginPath();
+            ctx.moveTo(sunX, sunY);
+            for (let step = 0; step <= 24; step++) {
+              const E = startE + (endE - startE) * (step / 24);
+              const wx = cx + a * Math.cos(E);
+              const wy = cy + b * Math.sin(E);
+              ctx.lineTo(wx, wy);
+            }
+            ctx.closePath();
+            ctx.fillStyle = fill;
+            ctx.fill();
+            ctx.strokeStyle = stroke;
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+          };
+          // Near Sun (wide angle, short radius)
+          drawWedge(Math.PI - 0.62, Math.PI + 0.62, 'rgba(168, 85, 247, 0.34)', 'rgba(192, 132, 252, 0.8)');
+          // Far from Sun (narrow angle, long radius)
+          drawWedge(-0.26, 0.26, 'rgba(59, 130, 246, 0.3)', 'rgba(96, 165, 250, 0.8)');
+
+          // Elliptical Orbit Path
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.32)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, a, b, 0, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Solve Kepler's Equation M = E - e*sin(E) so planet genuinely speeds up near Sun!
+          const ecc = 0.52;
+          const M = (t * 1.15) % (Math.PI * 2);
+          let E = M;
+          for (let it = 0; it < 5; it++) E = M + ecc * Math.sin(E);
+          const px = cx + a * Math.cos(E);
+          const py = cy + b * Math.sin(E);
+
+          // Radius Line from Sun to Planet
+          ctx.strokeStyle = 'rgba(233, 213, 255, 0.5)';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(sunX, sunY);
+          ctx.lineTo(px, py);
+          ctx.stroke();
+
+          // Blazing Sun at Focus
+          const sg = ctx.createRadialGradient(sunX, sunY, 3, sunX, sunY, 30);
+          sg.addColorStop(0, '#ffffff');
+          sg.addColorStop(0.4, '#fbbf24');
+          sg.addColorStop(0.8, 'rgba(245, 158, 11, 0.3)');
+          sg.addColorStop(1, 'transparent');
+          ctx.fillStyle = sg;
+          ctx.beginPath();
+          ctx.arc(sunX, sunY, 30, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Planet Glow (Hotter/Brighter when Accelerating Near Sun)
+          const distToSun = Math.hypot(px - sunX, py - sunY);
+          const isFast = distToSun < a * 0.85;
+          ctx.shadowColor = isFast ? '#e879f9' : '#38bdf8';
+          ctx.shadowBlur = isFast ? 22 : 14;
+          ctx.fillStyle = isFast ? '#f0abfc' : '#38bdf8';
+          ctx.beginPath();
+          ctx.arc(px, py, 8.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.shadowBlur = 0;
+
+          ctx.font = '700 10.5px "Space Grotesk", sans-serif';
+          ctx.fillStyle = '#e9d5ff';
+          ctx.fillText('AREA 1 (FAST)', cx - a + 8, cy - b * 0.65);
+          ctx.fillStyle = '#93c5fd';
+          ctx.fillText('AREA 2 (SLOW)', cx + a - 96, cy - b * 0.42);
+        }
+
+        ctx.restore();
+      }
+    }, () => 1000 / 60 - 2);
+
+    // ------------------------------------------------------------------------
+    // 10. SECTION 4 — INTERACTIVE GRAVITY MODEL (N-BODY PURPLE COSMIC LAB)
+    // ------------------------------------------------------------------------
+    const simCanvas = document.getElementById('sim-canvas');
+    const simCtx = simCanvas.getContext('2d');
+    const simSection = document.getElementById('model');
+
+    const slM1 = document.getElementById('sl-m1');
+    const slM2 = document.getElementById('sl-m2');
+    const slTime = document.getElementById('sl-time');
+    const valM1 = document.getElementById('val-m1');
+    const valM2 = document.getElementById('val-m2');
+    const valTime = document.getElementById('val-time');
+
+    const chkGrid = document.getElementById('chk-grid');
+    const chkForce = document.getElementById('chk-force');
+    const chkTrails = document.getElementById('chk-trails');
+    const chkSweep = document.getElementById('chk-sweep');
+
+    const telStatus = document.getElementById('tel-status');
+    const telForce = document.getElementById('tel-force');
+    const telForceBar = document.getElementById('tel-force-bar');
+    const telVel = document.getElementById('tel-vel');
+    const telCount = document.getElementById('tel-count');
+    const simFact = document.getElementById('sim-fact');
+    const simLiveToast = document.getElementById('sim-live-toast');
+    const simLiveToastText = document.getElementById('sim-live-toast-text');
+    const simToastClose = document.getElementById('sim-toast-close');
+
+    const simPauseBtn = document.getElementById('sim-pause');
+    const simResetBtn = document.getElementById('sim-reset');
+    const simSpawnBtn = document.getElementById('sim-spawn');
+    const simPresetBtns = Array.from(document.querySelectorAll('.sim-preset-btn'));
+
+    // Guide Popup Modal
+    const simGuideModal = document.getElementById('sim-guide-modal');
+    const simGuideCard = document.getElementById('sim-guide-card');
+    const simGuideOpen = document.getElementById('sim-guide-open');
+    const simGuideClose = document.getElementById('sim-guide-close');
+    let guideOpen = false;
+
+    function openGuideModal() {
+      if (guideOpen) return;
+      guideOpen = true;
+      CosmicAudio.playPopupOpen();
+      simGuideModal.classList.add('is-open');
+      simGuideModal.setAttribute('aria-hidden', 'false');
+      const sOp = new Spring(0, { tension: 200, friction: 24 }, 0.002);
+      const sY = new Spring(24, { tension: 200, friction: 24 }, 0.05);
+      const apply = () => {
+        simGuideCard.style.opacity = `${sOp.value}`;
+        simGuideCard.style.transform = `translate3d(0, ${sY.value}px, 0) scale(${0.94 + 0.06 * sOp.value})`;
+      };
+      sOp.onUpdate = apply;
+      sY.onUpdate = apply;
+      sOp.set(1);
+      sY.set(0);
+    }
+
+    function closeGuideModal() {
+      if (!guideOpen) return;
+      guideOpen = false;
+      CosmicAudio.playPopupClose();
+      simGuideModal.classList.remove('is-open');
+      simGuideModal.setAttribute('aria-hidden', 'true');
+    }
+
+    simGuideOpen.addEventListener('click', openGuideModal);
+    simGuideClose.addEventListener('click', closeGuideModal);
+    simGuideModal.addEventListener('click', (e) => { if (e.target === simGuideModal) closeGuideModal(); });
+    window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && guideOpen) closeGuideModal(); });
+
+    let toastTimer = null;
+    let toastHovered = false;
+    function scheduleToastHide() {
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        if (!toastHovered) simLiveToast.classList.remove('is-show');
+      }, 8500); // Stay visible 8.5 seconds so users have plenty of time to read
+    }
+    function showSimToast(msg) {
+      simLiveToastText.innerHTML = msg;
+      simLiveToast.classList.add('is-show');
+      CosmicAudio.playToastPop();
+      scheduleToastHide();
+    }
+    simLiveToast.addEventListener('pointerenter', () => {
+      toastHovered = true;
+      if (toastTimer) clearTimeout(toastTimer);
+    });
+    simLiveToast.addEventListener('pointerleave', () => {
+      toastHovered = false;
+      scheduleToastHide();
+    });
+    simToastClose.addEventListener('click', () => {
+      simLiveToast.classList.remove('is-show');
+      if (toastTimer) clearTimeout(toastTimer);
+    });
+
+    const G_CONST = 1.0;
+    let simW = 800, simH = 520;
+    let simBodies = [];
+    let simSparks = [];
+    let simStars = [];
+    let simSectors = [];
+    let simCurSector = [];
+    let simSweepAcc = 0;
+    let simPaused = false;
+    let simTimeScale = 1.0;
+    let simPreset = 'earthMoon';
+    let simInView = false;
+
+    new IntersectionObserver((entries) => { simInView = entries[0].isIntersecting; }).observe(simSection);
+
+    function resizeSim() {
+      const wrap = simCanvas.parentElement;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      simW = Math.max(320, Math.floor(wrap.clientWidth || 800));
+      simH = Math.max(380, Math.floor(wrap.clientHeight || 520));
+      simCanvas.width = simW * dpr;
+      simCanvas.height = simH * dpr;
+      simCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      simStars = Array.from({ length: 120 }, () => ({
+        x: Math.random() * simW,
+        y: Math.random() * simH,
+        r: Math.random() * 1.4 + 0.3,
+        a: Math.random() * 0.65 + 0.2,
+        purple: Math.random() > 0.6,
+      }));
+    }
+
+    function makeBody(x, y, vx, vy, mass, color, glow, radius) {
+      return {
+        x, y, vx, vy, fx: 0, fy: 0,
+        mass, color, glow: glow || color,
+        radius: radius || Math.max(5, Math.min(22, Math.cbrt(mass) * 1.45)),
+        trail: [],
+      };
+    }
+
+    const SIM_FACTS = {
+      earthMoon: 'แรงดึงดูดสีม่วงดึงดาวเข้าหาศูนย์กลาง พอดีกับความเร็วสีฟ้าที่พุ่งไปด้านข้าง จึงโคจรเป็นวงกลมเสถียร',
+      kepler: 'เปิด "พื้นที่เคปเลอร์" เพื่อดูความเร็ว: ยิ่งเฉียดใกล้ดาวหลัก ยิ่งเร่งความเร็วสูง ทำให้กวาดพื้นที่เท่ากันในเวลาเท่ากัน',
+      binary: 'ดาวฤกษ์คู่ที่มีมวลเท่ากันจะดึงดูดซึ่งกันและกันและหมุนรำวงรอบ "จุดศูนย์กลางมวลร่วม" ตรงกลาง',
+      solar: 'ดาวเคราะห์วงในอยู่ใกล้ดาวฤกษ์ รับแรงดึงดูดมากกว่า จึงต้องวิ่งเร็วกว่าดาววงนอกตามกฎของเคปเลอร์ (T² = a³)',
+      slingshot: 'ยานอวกาศใช้แรงดึงดูดของดาวเคราะห์ช่วยดึงและเหวี่ยงตัว (Gravity Assist) เพื่อเพิ่มความเร็วโดยไม่เปลืองเชื้อเพลิง',
+    };
+
+    function clearSimSweep() {
+      simSectors = [];
+      simCurSector = [];
+      simSweepAcc = 0;
+    }
+
+    function loadSimPreset(name) {
+      simPreset = name;
+      clearSimSweep();
+      simSparks = [];
+      simPresetBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.preset === name));
+      simFact.textContent = SIM_FACTS[name] || '';
+
+      const cx = simW * 0.5;
+      const cy = simH * 0.5;
+
+      if (name === 'earthMoon') {
+        slM1.value = 1200; valM1.textContent = '1200';
+        slM2.value = 40; valM2.textContent = '40';
+        chkSweep.checked = false;
+        const r = Math.min(simW, simH) * 0.3;
+        const v = Math.sqrt(1200 / r);
+        simBodies = [
+          makeBody(cx, cy, 0, -(v * 40) / 1200, 1200, '#fde68a', '#a855f7', 20),
+          makeBody(cx + r, cy, 0, v, 40, '#60a5fa', '#3b82f6', 8),
+        ];
+      } else if (name === 'kepler') {
+        slM1.value = 1500; valM1.textContent = '1500';
+        slM2.value = 30; valM2.textContent = '30';
+        chkSweep.checked = true;
+        const r = Math.min(simW, simH) * 0.36;
+        simBodies = [
+          makeBody(cx - 55, cy, 0, 0, 1500, '#fbbf24', '#a855f7', 21),
+          makeBody(cx - 55 + r, cy, 0, Math.sqrt(1500 / r) * 0.72, 30, '#e879f9', '#a855f7', 8),
+        ];
+      } else if (name === 'binary') {
+        slM1.value = 950; valM1.textContent = '950';
+        slM2.value = 950; valM2.textContent = '950';
+        chkSweep.checked = false;
+        const d = Math.min(simW, simH) * 0.17;
+        const v = Math.sqrt(950 / (4 * d));
+        simBodies = [
+          makeBody(cx - d, cy, 0, -v, 950, '#c084fc', '#a855f7', 16),
+          makeBody(cx + d, cy, 0, v, 950, '#60a5fa', '#3b82f6', 16),
+        ];
+      } else if (name === 'solar') {
+        slM1.value = 1900; valM1.textContent = '1900';
+        slM2.value = 25; valM2.textContent = '25';
+        chkSweep.checked = false;
+        const s = Math.min(simW, simH) * 0.44;
+        simBodies = [
+          makeBody(cx, cy, 0, 0, 1900, '#fde68a', '#f59e0b', 21),
+          makeBody(cx + s * 0.32, cy, 0, Math.sqrt(1900 / (s * 0.32)), 10, '#cbd5e1', '#94a3b8', 5),
+          makeBody(cx + s * 0.54, cy, 0, Math.sqrt(1900 / (s * 0.54)), 25, '#38bdf8', '#3b82f6', 7.5),
+          makeBody(cx + s * 0.76, cy, 0, Math.sqrt(1900 / (s * 0.76)), 18, '#f472b6', '#ec4899', 6.5),
+          makeBody(cx + s * 0.96, cy, 0, Math.sqrt(1900 / (s * 0.96)), 55, '#c084fc', '#a855f7', 10.5),
+        ];
+      } else if (name === 'slingshot') {
+        slM1.value = 1400; valM1.textContent = '1400';
+        slM2.value = 15; valM2.textContent = '15';
+        chkSweep.checked = false;
+        simBodies = [
+          makeBody(cx + 30, cy, 0, 0, 1400, '#c084fc', '#8b5cf6', 20),
+          makeBody(cx - Math.min(260, simW * 0.38), cy - 115, 2.55, 0.35, 15, '#60a5fa', '#38bdf8', 7),
+        ];
+      }
+      telCount.textContent = simBodies.length;
+    }
+
+    // Slider Events with Live Effect Explanations
+    slM1.addEventListener('input', () => {
+      const m = Number(slM1.value);
+      valM1.textContent = m;
+      CosmicAudio.playSliderTick();
+      if (simBodies.length > 0) {
+        const old = simBodies[0].mass;
+        simBodies[0].mass = m;
+        simBodies[0].radius = Math.max(12, Math.min(26, Math.cbrt(m) * 1.6));
+        showSimToast(m > old
+          ? '⭐ <strong>เพิ่มมวลหลัก (M₁):</strong><br/>แรงดึงดูดสีม่วงรุนแรงขึ้น ดาวจะถูกดึงเข้าใกล้และเร่งความเร็วมากขึ้น!'
+          : '⭐ <strong>ลดมวลหลัก (M₁):</strong><br/>แรงดึงดูดอ่อนลง วงโคจรจะขยายกว้างออกหรืออาจหลุดลอยได้');
+      }
+    });
+
+    slM2.addEventListener('input', () => {
+      const m = Number(slM2.value);
+      valM2.textContent = m;
+      CosmicAudio.playSliderTick();
+      if (simBodies.length > 1) {
+        const old = simBodies[1].mass;
+        simBodies[1].mass = m;
+        simBodies[1].radius = Math.max(5, Math.min(18, Math.cbrt(m) * 1.55));
+        showSimToast(m > old
+          ? '🪐 <strong>เพิ่มมวลรอง (M₂):</strong><br/>ดาวรองออกแรงดึงกลับไปที่ดาวหลักแรงขึ้น ทำให้ดาวหลักเริ่มส่ายตาม!'
+          : '🪐 <strong>ลดมวลรอง (M₂):</strong><br/>มวลน้อยลง แรงดึงกลับที่กระทำต่อดาวหลักลดลงอย่างชัดเจน');
+      }
+    });
+
+    slTime.addEventListener('input', () => {
+      simTimeScale = Number(slTime.value);
+      valTime.textContent = simTimeScale.toFixed(1) + 'x';
+      CosmicAudio.playSliderTick();
+    });
+
+    simPresetBtns.forEach((btn) => btn.addEventListener('click', () => loadSimPreset(btn.dataset.preset)));
+    simPauseBtn.addEventListener('click', () => {
+      simPaused = !simPaused;
+      simPauseBtn.textContent = simPaused ? '▶ เล่นต่อ' : '⏸ หยุด';
+    });
+    simResetBtn.addEventListener('click', () => loadSimPreset(simPreset));
+
+    // Auto-Spawn Orbiting Planet Button
+    simSpawnBtn.addEventListener('click', () => {
+      if (simBodies.length === 0) return;
+      const sun = simBodies[0];
+      const ang = Math.random() * Math.PI * 2;
+      const dist = 90 + Math.random() * (Math.min(simW, simH) * 0.28);
+      const speed = Math.sqrt((G_CONST * sun.mass) / dist) * (0.88 + Math.random() * 0.24);
+      const px = sun.x + Math.cos(ang) * dist;
+      const py = sun.y + Math.sin(ang) * dist;
+      const vx = sun.vx - Math.sin(ang) * speed;
+      const vy = sun.vy + Math.cos(ang) * speed;
+      const palette = ['#c084fc', '#60a5fa', '#38bdf8', '#e879f9', '#f472b6'];
+      const col = palette[simBodies.length % palette.length];
+      simBodies.push(makeBody(px, py, vx, vy, 18 + Math.random() * 22, col, col, 6.5));
+      telCount.textContent = simBodies.length;
+      CosmicAudio.playLaunch();
+      showSimToast('🚀 <strong>ยิงดาวดวงใหม่เข้าสู่วงโคจร!</strong><br/>สังเกตสมดุลระหว่างแรงดึงดูดสีม่วงและความเร็วสีฟ้า');
+    });
+
+    // Click & Drag Slingshot Launcher on Canvas
+    let simDrag = false;
+    let dragA = { x: 0, y: 0 }, dragB = { x: 0, y: 0 };
+
+    function getSimPos(e) {
+      const r = simCanvas.getBoundingClientRect();
+      const cx = e.touches ? e.touches[0].clientX : e.clientX;
+      const cy = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: cx - r.left, y: cy - r.top };
+    }
+
+    simCanvas.addEventListener('pointerdown', (e) => {
+      simDrag = true;
+      dragA = getSimPos(e);
+      dragB = { ...dragA };
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (simDrag) dragB = getSimPos(e);
+    }, { passive: true });
+    window.addEventListener('pointerup', () => {
+      if (!simDrag) return;
+      simDrag = false;
+      const vx = (dragA.x - dragB.x) * 0.042;
+      const vy = (dragA.y - dragB.y) * 0.042;
+      const speed = Math.hypot(vx, vy);
+      simBodies.push(makeBody(dragA.x, dragA.y, vx, vy, 22, '#e879f9', '#a855f7', 6.5));
+      telCount.textContent = simBodies.length;
+      CosmicAudio.playLaunch();
+      if (speed > 4.2) {
+        showSimToast('💨 <strong>ยิงด้วยความเร็วสูงมาก!</strong><br/>แรงเฉื่อยอาจชนะแรงโน้มถ่วงจนดาวหลุดออกจากวงโคจร');
+      } else if (speed < 1.1) {
+        showSimToast('☄️ <strong>ยิงด้วยความเร็วต่ำ:</strong><br/>แรงโน้มถ่วงจะดึงดาวโค้งเข้าหาดาวหลักอย่างรวดเร็ว');
+      } else {
+        showSimToast('🪐 <strong>ปล่อยดาวสำเร็จ!</strong><br/>กำลังเคลื่อนที่ภายใต้อิทธิพลของสนามแรงโน้มถ่วง');
+      }
+    });
+
+    function drawSimArrow(x1, y1, x2, y2, color) {
+      const ang = Math.atan2(y2 - y1, x2 - x1);
+      const head = 7;
+      simCtx.save();
+      simCtx.strokeStyle = color;
+      simCtx.fillStyle = color;
+      simCtx.lineWidth = 1.8;
+      simCtx.beginPath();
+      simCtx.moveTo(x1, y1);
+      simCtx.lineTo(x2, y2);
+      simCtx.stroke();
+      simCtx.beginPath();
+      simCtx.moveTo(x2, y2);
+      simCtx.lineTo(x2 - head * Math.cos(ang - 0.45), y2 - head * Math.sin(ang - 0.45));
+      simCtx.lineTo(x2 - head * Math.cos(ang + 0.45), y2 - head * Math.sin(ang + 0.45));
+      simCtx.closePath();
+      simCtx.fill();
+      simCtx.restore();
+    }
+
+    function stepSimPhysics(dt) {
+      const soft = 14;
+      for (const b of simBodies) { b.fx = 0; b.fy = 0; }
+
+      for (let i = 0; i < simBodies.length; i++) {
+        for (let j = i + 1; j < simBodies.length; j++) {
+          const a = simBodies[i], b = simBodies[j];
+          const dx = b.x - a.x, dy = b.y - a.y;
+          const d2 = dx * dx + dy * dy + soft * soft;
+          const d = Math.sqrt(d2);
+          const f = (G_CONST * a.mass * b.mass) / d2;
+          const fx = (f * dx) / d, fy = (f * dy) / d;
+          a.fx += fx; a.fy += fy;
+          b.fx -= fx; b.fy -= fy;
+        }
+      }
+
+      for (const b of simBodies) {
+        b.vx += (b.fx / b.mass) * dt;
+        b.vy += (b.fy / b.mass) * dt;
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+        if (chkTrails.checked) {
+          b.trail.push({ x: b.x, y: b.y });
+          if (b.trail.length > 220) b.trail.shift();
+        } else {
+          b.trail.length = 0;
+        }
+      }
+
+      // Detect collisions with particle bursts (keep primary body[0])
+      for (let i = simBodies.length - 1; i >= 1; i--) {
+        const p = simBodies[i], sun = simBodies[0];
+        if (!sun) break;
+        const dist = Math.hypot(p.x - sun.x, p.y - sun.y);
+        if (dist < (sun.radius + p.radius) * 0.82 && simBodies.length > 2) {
+          for (let k = 0; k < 22; k++) {
+            const a = Math.random() * Math.PI * 2;
+            const sp = 1 + Math.random() * 3.5;
+            simSparks.push({ x: p.x, y: p.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, col: p.color });
+          }
+          simBodies.splice(i, 1);
+          telCount.textContent = simBodies.length;
+        }
+      }
+
+      // Kepler equal-area sector recording
+      if (chkSweep.checked && simBodies.length >= 2) {
+        const sun = simBodies[0], planet = simBodies[1];
+        simCurSector.push({ x: planet.x, y: planet.y });
+        simSweepAcc += dt;
+        if (simSweepAcc >= 18) {
+          simSectors.push({ points: [...simCurSector], alt: simSectors.length % 2 === 0 });
+          if (simSectors.length > 10) simSectors.shift();
+          simCurSector = [{ x: planet.x, y: planet.y }];
+          simSweepAcc = 0;
+        }
+      }
+    }
+
+    subscribe(() => {
+      if (!simInView) return;
+
+      if (!simPaused) {
+        const sub = 4;
+        const dt = (0.45 * simTimeScale) / sub;
+        for (let s = 0; s < sub; s++) stepSimPhysics(dt);
+
+        // Update HUD telemetry
+        if (simBodies.length >= 2) {
+          const a = simBodies[0], b = simBodies[1];
+          const r = Math.max(1, Math.hypot(b.x - a.x, b.y - a.y));
+          const v = Math.hypot(b.vx - a.vx, b.vy - a.vy);
+          const fSim = (G_CONST * a.mass * b.mass) / (r * r);
+          telForce.textContent = `${(fSim * 1.48e18).toExponential(2)} N`;
+          telForceBar.style.width = `${Math.min(100, Math.max(8, (fSim / 10) * 100))}%`;
+          telVel.textContent = `${(v * 11.2).toFixed(1)} km/s`;
+
+          const ke = 0.5 * b.mass * v * v;
+          const pe = (G_CONST * a.mass * b.mass) / r;
+          if (ke >= pe) {
+            telStatus.textContent = '🚀 ความเร็วหลุดพ้น (Escape)';
+          } else if (r < 95) {
+            telStatus.textContent = '⚡ เร่งความเร็วใกล้ดาวหลัก';
+          } else {
+            telStatus.textContent = '🟣 วงโคจรเสถียร';
+          }
+        }
+      }
+
+      // Render Cosmic Canvas
+      simCtx.clearRect(0, 0, simW, simH);
+      const bg = simCtx.createRadialGradient(simW * 0.5, simH * 0.5, 20, simW * 0.5, simH * 0.5, Math.max(simW, simH) * 0.72);
+      bg.addColorStop(0, '#181136');
+      bg.addColorStop(0.55, '#090816');
+      bg.addColorStop(1, '#05050a');
+      simCtx.fillStyle = bg;
+      simCtx.fillRect(0, 0, simW, simH);
+
+      // Stars
+      for (const s of simStars) {
+        simCtx.fillStyle = s.purple ? `rgba(196, 181, 253, ${s.a})` : `rgba(255, 255, 255, ${s.a})`;
+        simCtx.beginPath();
+        simCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        simCtx.fill();
+      }
+
+      // Live Warping Spacetime Grid
+      if (chkGrid.checked) {
+        const step = 36;
+        const cols = Math.ceil(simW / step);
+        const rows = Math.ceil(simH / step);
+        const warp = (gx, gy) => {
+          let wx = gx, wy = gy;
+          for (const b of simBodies) {
+            const dx = b.x - gx, dy = b.y - gy;
+            const d2 = dx * dx + dy * dy + 1600;
+            const pull = Math.min(0.65, (b.mass * 0.55) / d2);
+            wx += dx * pull;
+            wy += dy * pull;
+          }
+          return [wx, wy];
+        };
+        simCtx.strokeStyle = 'rgba(139, 92, 246, 0.22)';
+        simCtx.lineWidth = 1;
+        simCtx.beginPath();
+        for (let r = 0; r <= rows; r++) {
+          for (let c = 0; c <= cols; c++) {
+            const [wx, wy] = warp(c * step, r * step);
+            if (c === 0) simCtx.moveTo(wx, wy); else simCtx.lineTo(wx, wy);
+          }
+        }
+        for (let c = 0; c <= cols; c++) {
+          for (let r = 0; r <= rows; r++) {
+            const [wx, wy] = warp(c * step, r * step);
+            if (r === 0) simCtx.moveTo(wx, wy); else simCtx.lineTo(wx, wy);
+          }
+        }
+        simCtx.stroke();
+      }
+
+      // Kepler Equal-Area Sectors
+      if (chkSweep.checked && simBodies.length >= 2) {
+        const sun = simBodies[0];
+        for (const sec of simSectors) {
+          if (sec.points.length < 2) continue;
+          simCtx.beginPath();
+          simCtx.moveTo(sun.x, sun.y);
+          for (const pt of sec.points) simCtx.lineTo(pt.x, pt.y);
+          simCtx.closePath();
+          simCtx.fillStyle = sec.alt ? 'rgba(168, 85, 247, 0.24)' : 'rgba(59, 130, 246, 0.22)';
+          simCtx.fill();
+          simCtx.strokeStyle = sec.alt ? 'rgba(192, 132, 252, 0.5)' : 'rgba(96, 165, 250, 0.5)';
+          simCtx.lineWidth = 1;
+          simCtx.stroke();
+        }
+      }
+
+      // Luminous Trails
+      if (chkTrails.checked) {
+        for (const b of simBodies) {
+          if (b.trail.length < 2) continue;
+          simCtx.beginPath();
+          simCtx.moveTo(b.trail[0].x, b.trail[0].y);
+          for (let i = 1; i < b.trail.length; i++) simCtx.lineTo(b.trail[i].x, b.trail[i].y);
+          simCtx.strokeStyle = b.glow + '66';
+          simCtx.lineWidth = 2;
+          simCtx.stroke();
+        }
+      }
+
+      // Collision Sparks
+      for (let i = simSparks.length - 1; i >= 0; i--) {
+        const sp = simSparks[i];
+        sp.x += sp.vx; sp.y += sp.vy; sp.life -= 0.028;
+        if (sp.life <= 0) { simSparks.splice(i, 1); continue; }
+        simCtx.globalAlpha = sp.life;
+        simCtx.fillStyle = sp.col;
+        simCtx.beginPath();
+        simCtx.arc(sp.x, sp.y, 2.2, 0, Math.PI * 2);
+        simCtx.fill();
+        simCtx.globalAlpha = 1;
+      }
+
+      // Draw Bodies + Force/Velocity Arrows
+      for (const b of simBodies) {
+        const glowR = b.radius * 3.1;
+        const g = simCtx.createRadialGradient(b.x, b.y, b.radius * 0.2, b.x, b.y, glowR);
+        g.addColorStop(0, b.color);
+        g.addColorStop(0.4, b.glow + '55');
+        g.addColorStop(1, 'transparent');
+        simCtx.fillStyle = g;
+        simCtx.beginPath();
+        simCtx.arc(b.x, b.y, glowR, 0, Math.PI * 2);
+        simCtx.fill();
+
+        simCtx.fillStyle = b.color;
+        simCtx.beginPath();
+        simCtx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
+        simCtx.fill();
+
+        if (chkForce.checked) {
+          const fMag = Math.hypot(b.fx, b.fy);
+          if (fMag > 0.01) {
+            const sc = Math.min(64, fMag * 12) / fMag;
+            drawSimArrow(b.x, b.y, b.x + b.fx * sc, b.y + b.fy * sc, '#c084fc');
+          }
+          const vMag = Math.hypot(b.vx, b.vy);
+          if (vMag > 0.05) {
+            drawSimArrow(b.x, b.y, b.x + b.vx * 16, b.y + b.vy * 16, '#60a5fa');
+          }
+        }
+      }
+
+      // Slingshot Drag Preview
+      if (simDrag) {
+        simCtx.save();
+        simCtx.strokeStyle = 'rgba(233, 213, 255, 0.5)';
+        simCtx.setLineDash([5, 5]);
+        simCtx.beginPath();
+        simCtx.moveTo(dragA.x, dragA.y);
+        simCtx.lineTo(dragB.x, dragB.y);
+        simCtx.stroke();
+        simCtx.restore();
+        drawSimArrow(dragA.x, dragA.y, dragA.x + (dragA.x - dragB.x) * 0.75, dragA.y + (dragA.y - dragB.y) * 0.75, '#60a5fa');
+      }
+    }, () => 1000 / 60 - 2);
+
+    window.addEventListener('resize', () => { resizeSim(); loadSimPreset(simPreset); });
+    resizeSim();
+    loadSimPreset('earthMoon');
+
+    // ------------------------------------------------------------------------
+    // 11. MARCHING-SQUARES CONTOUR CANVASES (MODEL & FOOTER) + SCALE REVEAL
+    // ------------------------------------------------------------------------
+    function initContourCanvas(canvasEl, strokeStyle) {
+      const ctx = canvasEl.getContext('2d');
+      let active = false;
+      new IntersectionObserver((entries) => { active = entries[0].isIntersecting; }).observe(canvasEl.parentElement);
+      const cols = 42, rows = 24;
+      const field = new Float32Array((cols + 1) * (rows + 1));
+
+      subscribe((time) => {
+        if (!active) return;
+        const parent = canvasEl.parentElement;
+        const w = parent.clientWidth, h = parent.clientHeight;
+        if (canvasEl.width !== w || canvasEl.height !== h) { canvasEl.width = w; canvasEl.height = h; }
+        ctx.clearRect(0, 0, w, h);
+        const t = time * 0.00035;
+        for (let r = 0; r <= rows; r++) {
+          for (let c = 0; c <= cols; c++) {
+            const x = c * 0.16, y = r * 0.16;
+            field[r * (cols + 1) + c] = Math.sin(x + t) * Math.cos(y - t * 0.7) + 0.5 * Math.sin(x * 1.9 - y * 1.4 + t * 1.2);
+          }
+        }
+        const dx = w / cols, dy = h / rows;
+        ctx.strokeStyle = strokeStyle;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (const lvl of [-0.75, -0.25, 0.25, 0.75]) {
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              const a = field[r * (cols + 1) + c], b = field[r * (cols + 1) + c + 1];
+              const d = field[(r + 1) * (cols + 1) + c], e = field[(r + 1) * (cols + 1) + c + 1];
+              const st = (a > lvl ? 8 : 0) | (b > lvl ? 4 : 0) | (e > lvl ? 2 : 0) | (d > lvl ? 1 : 0);
+              if (st === 0 || st === 15) continue;
+              const x0 = c * dx, y0 = r * dy;
+              const top = [x0 + dx * ((lvl - a) / (b - a || 1e-5)), y0];
+              const right = [x0 + dx, y0 + dy * ((lvl - b) / (e - b || 1e-5))];
+              const bottom = [x0 + dx * ((lvl - d) / (e - d || 1e-5)), y0 + dy];
+              const left = [x0, y0 + dy * ((lvl - a) / (d - a || 1e-5))];
+              const seg = (p1, p2) => { ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); };
+              switch (st) {
+                case 1: case 14: seg(left, bottom); break;
+                case 2: case 13: seg(bottom, right); break;
+                case 3: case 12: seg(left, right); break;
+                case 4: case 11: seg(top, right); break;
+                case 5: seg(left, top); seg(bottom, right); break;
+                case 6: case 9: seg(top, bottom); break;
+                case 7: case 8: seg(left, top); break;
+                case 10: seg(left, bottom); seg(top, right); break;
+              }
+            }
+          }
+        }
+        ctx.stroke();
+      }, () => 1000 / 30);
+    }
+
+    initContourCanvas(document.getElementById('model-contour-canvas'), 'rgba(9, 10, 11, 0.08)');
+    initContourCanvas(document.getElementById('footer-contour-canvas'), 'rgba(255, 255, 255, 0.1)');
+
+    const scaleSteps = Array.from(document.querySelectorAll('.scale-step'));
+    new IntersectionObserver((entries, io) => {
+      if (entries[0].isIntersecting) {
+        scaleSteps.forEach((el, i) => animateEl(el, { fromY: 1, toY: 0, fromOp: 0, toOp: 1, config: SPRINGS.ROW, delay: i * 85 }));
+        io.disconnect();
+      }
+    }, { rootMargin: '0% 0% -20% 0%' }).observe(document.getElementById('scale-band'));
+
+    // Smooth Scroll-Linked Rise Animation on Footer Headline
+    const footerEl = document.getElementById('footer');
+    const footerHeadline = footerEl.querySelector('.footer-headline');
+    subscribe(() => {
+      if (reducedMotion || !footerHeadline) return;
+      const r = footerEl.getBoundingClientRect();
+      const vh = window.innerHeight || 1;
+      if (r.top > vh) return;
+      const p = Math.min(1, Math.max(0, 1 - r.top / vh));
+      footerHeadline.style.transform = `translate3d(0, ${(1 - p) * 32}px, 0)`;
+    }, () => 16);
+
+    // ------------------------------------------------------------------------
+    // 12. SMART YOUTUBE FACADE PLAYER (PREVENTS ERROR 153 IN SANDBOX / FILE://)
+    // ------------------------------------------------------------------------
+    const isRestrictedOrigin =
+      window.location.protocol === 'file:' ||
+      window.location.protocol === 'about:' ||
+      window.location.protocol === 'blob:' ||
+      window.location.origin === 'null' ||
+      !window.location.hostname;
+
+    document.querySelectorAll('[data-yt-player]').forEach((box) => {
+      const btn = box.querySelector('.yt-facade-btn');
+      const badge = box.querySelector('.yt-facade-badge');
+      const ytId = box.dataset.ytId;
+      const ytUrl = box.dataset.ytUrl;
+      const ytTitle = box.dataset.ytTitle || 'YouTube Video';
+
+      if (isRestrictedOrigin && badge) {
+        badge.textContent = 'คลิกเพื่อเปิดรับชมบน YouTube ↗';
+      }
+
+      if (!btn) return;
+      btn.addEventListener('click', () => {
+        // In sandboxed preview / local file://, YouTube blocks embeds with Error 153 due to missing Referer
+        if (isRestrictedOrigin) {
+          window.open(ytUrl, '_blank', 'noopener,noreferrer');
+          return;
+        }
+        // On a real HTTP/HTTPS web host, embed and autoplay seamlessly inside the card
+        const iframe = document.createElement('iframe');
+        iframe.src = `https://www.youtube-nocookie.com/embed/${ytId}?autoplay=1&rel=0`;
+        iframe.title = ytTitle;
+        iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+        iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+        iframe.allowFullscreen = true;
+        box.innerHTML = '';
+        box.appendChild(iframe);
+      });
+    });
+  </script>
+</body>
+</html>
