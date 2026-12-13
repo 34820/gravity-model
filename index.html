@@ -380,13 +380,19 @@
       .masthead-burger { display: none; }
     }
 
-    /* Mobile Fullscreen Sheet */
+    /* Mobile Compact Side Drawer */
     #mobile-sheet {
       position: fixed;
-      inset: 0;
-      z-index: 50;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: auto;
+      width: min(80vw, 19rem);
+      z-index: 100;
       background: var(--background);
-      padding: 1.5rem 2rem;
+      border-left: 1px solid var(--border-muted);
+      box-shadow: -16px 0 48px rgb(7 7 12 / 0.35);
+      padding: 1.25rem 1.35rem;
       display: none;
       flex-direction: column;
       opacity: 0;
@@ -541,6 +547,11 @@
       flex-direction: column;
       justify-content: space-between;
       gap: 1.5rem;
+      transition: opacity 240ms ease;
+    }
+    [data-solar].has-modal .solar-hint-bar {
+      opacity: 0;
+      pointer-events: none;
     }
     .solar-top-row {
       display: flex;
@@ -559,7 +570,7 @@
     .solar-title {
       font-family: var(--font-display);
       font-weight: 700;
-      font-size: var(--type-display-sm);
+      font-size: var(--type-display-sm, clamp(2rem, 5vw, 3.4375rem));
       text-transform: uppercase;
       line-height: 0.95;
       color: var(--foreground-on-dark);
@@ -614,7 +625,7 @@
       backdrop-filter: blur(8px);
     }
 
-    /* Planet Zoom Popup Modal */
+    /* Planet Zoom Popup Modal (Compact & Non-Intrusive) */
     .planet-modal-backdrop {
       position: absolute;
       inset: 0;
@@ -622,8 +633,8 @@
       display: flex;
       align-items: center;
       justify-content: flex-end;
-      padding: 2rem 3.5rem;
-      background: radial-gradient(circle at 30% 50%, transparent 14%, rgb(7 7 12 / 0.65) 72%);
+      padding: 1.5rem 2.25rem;
+      background: radial-gradient(circle at 30% 50%, transparent 18%, rgb(7 7 12 / 0.52) 78%);
       opacity: 0;
       pointer-events: none;
       transition: opacity 280ms ease;
@@ -636,50 +647,48 @@
       .planet-modal-backdrop {
         align-items: flex-end;
         justify-content: center;
-        padding: 1.25rem;
+        padding: 0.85rem;
+        background: linear-gradient(to bottom, transparent 0%, transparent 48%, rgb(7 7 12 / 0.7) 100%);
       }
     }
     .planet-modal-card {
       position: relative;
       width: 100%;
-      max-width: min(44rem, 92vw);
-      background: linear-gradient(155deg, rgb(16 17 34 / 0.96), rgb(9 10 22 / 0.96));
-      border: 1.5px solid rgb(139 92 246 / 0.65);
-      box-shadow: 0 28px 80px rgb(0 0 0 / 0.78), 0 0 48px rgb(139 92 246 / 0.3);
-      padding: 2.35rem 2.6rem;
-      backdrop-filter: blur(20px);
-      clip-path: polygon(22px 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%, 0 22px);
+      max-width: min(29rem, 88vw);
+      max-height: calc(100dvh - 3rem);
+      overflow-y: auto;
+      background: linear-gradient(155deg, rgb(16 17 34 / 0.94), rgb(9 10 22 / 0.95));
+      border: 1.5px solid rgb(139 92 246 / 0.6);
+      box-shadow: 0 20px 60px rgb(0 0 0 / 0.72), 0 0 36px rgb(139 92 246 / 0.25);
+      padding: 1.35rem 1.55rem;
+      backdrop-filter: blur(18px);
+      clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px);
       transform: translate3d(28px, 0, 0) scale(0.92);
       opacity: 0;
       will-change: transform, opacity;
-    }
-    @media (max-width: 639px) {
-      .planet-modal-card {
-        padding: 1.65rem 1.5rem;
-      }
     }
     .planet-modal-top {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 1.25rem;
-      margin-bottom: 1.25rem;
+      gap: 0.85rem;
+      margin-bottom: 0.85rem;
     }
     .planet-modal-badge {
       display: inline-block;
-      font-size: 0.82rem;
+      font-size: 0.68rem;
       text-transform: uppercase;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.12em;
       color: var(--raw-color-white);
       background: linear-gradient(90deg, var(--accent), var(--accent-blue));
-      padding: 0.32rem 0.85rem;
-      margin-bottom: 0.6rem;
+      padding: 0.22rem 0.65rem;
+      margin-bottom: 0.4rem;
     }
     .planet-modal-close {
-      padding: 0.55rem 1.15rem;
-      font-size: 0.92rem;
+      padding: 0.4rem 0.82rem;
+      font-size: 0.78rem;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.06em;
       border: 1px solid rgb(255 255 255 / 0.28);
       color: var(--foreground-on-dark);
       background: rgb(255 255 255 / 0.07);
@@ -693,55 +702,55 @@
     .planet-card-name {
       font-family: var(--font-display);
       font-weight: 700;
-      font-size: clamp(2.8rem, 4.4vw, 3.75rem);
+      font-size: clamp(1.75rem, 2.8vw, 2.35rem);
       text-transform: uppercase;
       line-height: 0.95;
       color: var(--foreground-on-dark);
     }
     .planet-card-th {
       font-family: var(--font-thai);
-      font-size: 1.28rem;
+      font-size: 0.98rem;
       color: #c4b5fd;
       font-weight: 600;
-      margin-top: 0.35rem;
+      margin-top: 0.22rem;
     }
     .planet-stats-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 1.25rem 1.75rem;
-      padding: 1.2rem 0;
+      gap: 0.85rem 1.15rem;
+      padding: 0.8rem 0;
       border-top: 1px solid rgb(139 92 246 / 0.28);
       border-bottom: 1px solid rgb(139 92 246 / 0.28);
-      margin-bottom: 1.15rem;
+      margin-bottom: 0.8rem;
     }
     .p-stat-label {
-      font-size: 0.9rem;
+      font-size: 0.74rem;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.06em;
       color: var(--foreground-on-dark-muted);
-      margin-bottom: 0.25rem;
+      margin-bottom: 0.15rem;
     }
     .p-stat-val {
       font-family: var(--font-display);
-      font-size: 1.75rem;
+      font-size: 1.25rem;
       color: var(--foreground-on-dark);
     }
     .p-stat-val.accent { color: #a78bfa; }
     .p-stat-val.blue { color: #60a5fa; }
     .planet-card-desc {
       font-family: var(--font-thai);
-      font-size: 1.15rem;
-      line-height: 1.85;
+      font-size: 0.94rem;
+      line-height: 1.68;
       color: #e2e0f5;
     }
     .planet-why-orbit {
-      margin-top: 1rem;
-      padding: 1.2rem 1.35rem;
+      margin-top: 0.75rem;
+      padding: 0.85rem 1rem;
       background: rgb(59 130 246 / 0.12);
-      border-left: 4px solid var(--accent-blue);
+      border-left: 3.5px solid var(--accent-blue);
       font-family: var(--font-thai);
-      font-size: 1.1rem;
-      line-height: 1.8;
+      font-size: 0.9rem;
+      line-height: 1.65;
       color: #dbeafe;
     }
 
@@ -749,13 +758,13 @@
     .planet-topic-tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 0.6rem;
-      margin: 1.15rem 0 1.25rem;
+      gap: 0.45rem;
+      margin: 0.8rem 0 0.85rem;
     }
     .planet-topic-tab {
-      padding: 0.78rem 0.65rem;
+      padding: 0.52rem 0.45rem;
       font-family: var(--font-thai);
-      font-size: 0.96rem;
+      font-size: 0.8rem;
       font-weight: 600;
       text-align: center;
       border: 1px solid rgb(139 92 246 / 0.32);
@@ -771,37 +780,37 @@
       background: linear-gradient(135deg, var(--accent), var(--accent-blue));
       border-color: transparent;
       color: var(--raw-color-white);
-      box-shadow: 0 0 18px rgb(139 92 246 / 0.5);
+      box-shadow: 0 0 14px rgb(139 92 246 / 0.45);
     }
     .planet-topic-stage {
-      min-height: 16.5rem;
-      padding: 1.6rem 1.75rem;
+      min-height: 10.5rem;
+      padding: 1.05rem 1.15rem;
       background: rgb(255 255 255 / 0.04);
-      border: 1px solid rgb(139 92 246 / 0.3);
+      border: 1px solid rgb(139 92 246 / 0.28);
       will-change: transform, opacity;
     }
     .planet-topic-title {
       font-family: var(--font-thai);
-      font-size: 1.05rem;
+      font-size: 0.88rem;
       font-weight: 700;
       color: #c4b5fd;
-      letter-spacing: 0.04em;
-      margin-bottom: 0.9rem;
+      letter-spacing: 0.03em;
+      margin-bottom: 0.6rem;
       display: flex;
       align-items: center;
-      gap: 0.45rem;
+      gap: 0.4rem;
     }
     .planet-topic-nav {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-top: 1.25rem;
-      gap: 0.75rem;
+      margin-top: 0.85rem;
+      gap: 0.6rem;
     }
     .planet-topic-btn {
-      padding: 0.65rem 1.25rem;
+      padding: 0.46rem 0.92rem;
       font-family: var(--font-thai);
-      font-size: 0.96rem;
+      font-size: 0.82rem;
       font-weight: 600;
       border: 1px solid rgb(139 92 246 / 0.45);
       background: rgb(139 92 246 / 0.15);
@@ -1642,31 +1651,31 @@
       margin-bottom: 0.2rem;
     }
 
-    /* Live Slider Effect Toast on Canvas */
+    /* Live Slider Effect Toast on Canvas (Compact) */
     .sim-live-toast {
       position: absolute;
-      top: 1.15rem;
-      right: 1.15rem;
-      max-width: min(32rem, calc(100% - 2.3rem));
-      padding: 1.15rem 1.45rem;
-      border-radius: 16px;
-      background: linear-gradient(135deg, rgb(22 16 50 / 0.96), rgb(11 16 40 / 0.96));
-      border: 1.5px solid rgb(168 85 247 / 0.85);
-      box-shadow: 0 18px 46px rgb(0 0 0 / 0.7), 0 0 28px rgb(139 92 246 / 0.45);
-      backdrop-filter: blur(16px);
+      top: 0.85rem;
+      right: 0.85rem;
+      max-width: min(23rem, calc(100% - 1.7rem));
+      padding: 0.72rem 0.95rem;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgb(22 16 50 / 0.94), rgb(11 16 40 / 0.94));
+      border: 1px solid rgb(168 85 247 / 0.78);
+      box-shadow: 0 12px 32px rgb(0 0 0 / 0.6), 0 0 20px rgb(139 92 246 / 0.35);
+      backdrop-filter: blur(14px);
       font-family: var(--font-thai);
-      font-size: 1.08rem;
-      line-height: 1.68;
+      font-size: 0.85rem;
+      line-height: 1.5;
       color: #f8f5ff;
       opacity: 0;
-      transform: translate3d(0, -14px, 0) scale(0.95);
+      transform: translate3d(0, -10px, 0) scale(0.96);
       pointer-events: none;
-      transition: opacity 260ms ease, transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 240ms ease, transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
       z-index: 25;
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
-      gap: 0.9rem;
+      gap: 0.65rem;
     }
     .sim-live-toast.is-show {
       opacity: 1;
@@ -1675,16 +1684,16 @@
     }
     .sim-live-toast strong {
       color: #d8b4fe;
-      font-size: 1.12rem;
+      font-size: 0.88rem;
     }
     .sim-toast-close {
       flex-shrink: 0;
-      width: 28px;
-      height: 28px;
+      width: 24px;
+      height: 24px;
       border-radius: 50%;
       background: rgb(255 255 255 / 0.1);
       color: #e9d5ff;
-      font-size: 0.85rem;
+      font-size: 0.75rem;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -1694,22 +1703,13 @@
       background: var(--accent);
       color: #ffffff;
     }
-    @media (max-width: 639px) {
-      .sim-live-toast {
-        left: 0.85rem;
-        right: 0.85rem;
-        top: 0.85rem;
-        font-size: 0.96rem;
-        padding: 0.95rem 1.1rem;
-      }
-    }
 
     /* Floating Cosmic Audio Control Button */
     #audio-fab {
       position: fixed;
-      right: 1.4rem;
-      bottom: 1.4rem;
-      z-index: 95;
+      right: 1.25rem;
+      bottom: 1.25rem;
+      z-index: 25;
       display: inline-flex;
       align-items: center;
       gap: 0.6rem;
@@ -1778,14 +1778,14 @@
     }
     .sim-guide-card {
       width: 100%;
-      max-width: 46rem;
-      max-height: 88vh;
+      max-width: min(38rem, 92vw);
+      max-height: 80dvh;
       overflow-y: auto;
       background: linear-gradient(155deg, rgb(18 15 38 / 0.97), rgb(9 10 22 / 0.98));
       border: 1.5px solid rgb(168 85 247 / 0.55);
-      box-shadow: 0 30px 80px rgb(0 0 0 / 0.75), 0 0 42px rgb(139 92 246 / 0.3);
-      border-radius: 20px;
-      padding: 1.85rem 2rem;
+      box-shadow: 0 24px 64px rgb(0 0 0 / 0.72), 0 0 36px rgb(139 92 246 / 0.26);
+      border-radius: 18px;
+      padding: 1.35rem 1.5rem;
       color: #ffffff;
       transform: translate3d(0, 24px, 0) scale(0.94);
       opacity: 0;
@@ -1795,36 +1795,36 @@
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 1rem;
-      margin-bottom: 1.25rem;
-      padding-bottom: 1rem;
+      gap: 0.85rem;
+      margin-bottom: 0.95rem;
+      padding-bottom: 0.8rem;
       border-bottom: 1px solid rgb(139 92 246 / 0.25);
     }
     .sim-guide-eyebrow {
-      font-size: 0.72rem;
-      letter-spacing: 0.14em;
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
       color: #c084fc;
       font-weight: 700;
-      margin-bottom: 0.3rem;
+      margin-bottom: 0.25rem;
     }
     .sim-guide-title {
       font-family: var(--font-thai);
-      font-size: 1.45rem;
+      font-size: 1.2rem;
       font-weight: 700;
       line-height: 1.3;
     }
     .sim-guide-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 0.95rem;
+      gap: 0.75rem;
     }
     @media (max-width: 680px) {
       .sim-guide-grid { grid-template-columns: 1fr; }
     }
     .sim-guide-item {
-      padding: 1.05rem 1.15rem;
-      border-radius: 14px;
+      padding: 0.85rem 0.95rem;
+      border-radius: 12px;
       background: rgb(255 255 255 / 0.04);
       border: 1px solid rgb(139 92 246 / 0.28);
       font-family: var(--font-thai);
@@ -1835,14 +1835,14 @@
       transform: translateY(-2px);
     }
     .sim-guide-item h4 {
-      font-size: 1.08rem;
+      font-size: 0.96rem;
       font-weight: 600;
       color: #e9d5ff;
-      margin-bottom: 0.45rem;
+      margin-bottom: 0.35rem;
     }
     .sim-guide-item p {
-      font-size: 0.94rem;
-      line-height: 1.72;
+      font-size: 0.84rem;
+      line-height: 1.62;
       color: #dbe3f0;
     }
     .sim-guide-item .effect-tag {
@@ -2018,6 +2018,349 @@
       text-transform: uppercase;
       color: var(--foreground-on-dark-faint);
       letter-spacing: 0.06em;
+    }
+
+    /* ========================================================================
+       9. MOBILE & SMALL-SCREEN RESPONSIVE BALANCE
+       ======================================================================== */
+    @media (max-width: 767px) {
+      /* Global & Hero */
+      .hero-content { padding: 1rem 1.15rem 1.5rem; }
+      .logo-main { font-size: 1.25rem; }
+      .logo-sub { font-size: 0.62rem; }
+      .hero-middle { padding: 1.5rem 0; }
+      .hero-name {
+        font-size: clamp(1.75rem, 7.2vw, 2.35rem);
+        line-height: 1.04;
+      }
+      .chamfer-cta {
+        font-size: 0.95rem;
+        height: 3.1rem;
+        width: 100%;
+        max-width: 20rem;
+      }
+      #mobile-sheet {
+        width: min(76vw, 17.5rem);
+        padding: 1rem 1.15rem;
+      }
+      .sheet-link { font-size: 1.45rem; }
+
+      /* Floating Audio Button — tiny circular icon on mobile so it never blocks anything */
+      #audio-fab {
+        right: 0.65rem;
+        bottom: 0.65rem;
+        width: 38px;
+        height: 38px;
+        padding: 0;
+        justify-content: center;
+      }
+      #audio-fab-label { display: none; }
+
+      /* Section 2: Solar System Overlay & Scrollable Planet Bar */
+      [data-solar] { min-height: 100dvh; }
+      #chequered-canvas { height: 68px; }
+      .solar-overlay {
+        min-height: 100dvh;
+        padding: 2.85rem 0.85rem 0.85rem;
+        gap: 0.5rem;
+      }
+      [data-solar].has-modal .solar-overlay {
+        opacity: 0;
+        pointer-events: none;
+      }
+      .solar-eyebrow {
+        font-size: 0.6rem;
+        margin-bottom: 0.18rem;
+      }
+      .solar-title {
+        font-size: clamp(1.5rem, 6.8vw, 2rem);
+      }
+      .solar-subtitle-th {
+        font-size: 0.74rem;
+        line-height: 1.4;
+        margin-top: 0.2rem;
+      }
+      .planet-pills {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        width: 100%;
+        max-width: 100%;
+        padding-bottom: 0.25rem;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+      .planet-pills::-webkit-scrollbar { display: none; }
+      .planet-pill {
+        flex-shrink: 0;
+        padding: 0.3rem 0.6rem;
+        font-size: 0.65rem;
+        white-space: nowrap;
+      }
+      .solar-hint-bar {
+        font-size: 0.68rem;
+        padding: 0.34rem 0.65rem;
+        margin-bottom: 2.6rem;
+      }
+
+      /* Solar System Planet Popup -> Compact Bottom Card (Leaves Top ~56% Open for Planet) */
+      .planet-modal-backdrop {
+        align-items: flex-end;
+        justify-content: center;
+        padding: 0.5rem;
+        background: linear-gradient(to bottom, transparent 0%, transparent 52%, rgb(7 7 12 / 0.72) 100%);
+      }
+      .planet-modal-card {
+        max-width: 100%;
+        max-height: 44dvh;
+        overflow-y: auto;
+        padding: 0.8rem 0.9rem 0.85rem;
+        clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+      }
+      .planet-modal-top {
+        margin-bottom: 0.45rem;
+        gap: 0.5rem;
+      }
+      .planet-modal-badge {
+        font-size: 0.58rem;
+        padding: 0.16rem 0.48rem;
+        margin-bottom: 0.2rem;
+      }
+      .planet-card-name {
+        font-size: 1.32rem;
+        line-height: 1;
+      }
+      .planet-card-th {
+        font-size: 0.8rem;
+        margin-top: 0.12rem;
+      }
+      .planet-modal-close {
+        padding: 0.32rem 0.62rem;
+        font-size: 0.7rem;
+      }
+      .planet-topic-tabs {
+        gap: 0.3rem;
+        margin: 0.45rem 0 0.5rem;
+      }
+      .planet-topic-tab {
+        padding: 0.36rem 0.25rem;
+        font-size: 0.69rem;
+      }
+      .planet-topic-stage {
+        min-height: 0;
+        padding: 0.65rem 0.75rem;
+      }
+      .planet-topic-title {
+        font-size: 0.76rem;
+        margin-bottom: 0.42rem;
+      }
+      .planet-stats-grid {
+        gap: 0.5rem 0.7rem;
+        padding: 0.45rem 0 0;
+      }
+      .p-stat-label {
+        font-size: 0.64rem;
+        margin-bottom: 0.08rem;
+      }
+      .p-stat-val {
+        font-size: 0.96rem;
+      }
+      .planet-card-desc {
+        font-size: 0.78rem;
+        line-height: 1.52;
+      }
+      .planet-why-orbit {
+        padding: 0.55rem 0.7rem;
+        font-size: 0.76rem;
+        line-height: 1.5;
+      }
+      .planet-topic-nav {
+        margin-top: 0.55rem;
+        gap: 0.4rem;
+      }
+      .planet-topic-btn {
+        padding: 0.35rem 0.68rem;
+        font-size: 0.72rem;
+      }
+
+      /* Section 3: Theories Timeline & Videos */
+      [data-timeline] { padding: 4rem 1.1rem 5rem; }
+      .timeline-header {
+        margin-bottom: 2.25rem;
+        gap: 0.85rem;
+      }
+      .timeline-title { font-size: clamp(2rem, 8.5vw, 2.75rem); }
+      .timeline-sub { font-size: 0.88rem !important; }
+      .timeline-rail { left: 0.55rem; }
+      .timeline-row {
+        padding: 2rem 0 2rem 1.75rem;
+        gap: 1.15rem;
+      }
+      .timeline-plate-hud {
+        left: 0.55rem;
+        right: 0.55rem;
+        bottom: 0.5rem;
+        font-size: 0.58rem;
+      }
+      .timeline-plate-pill { padding: 0.2rem 0.45rem; }
+      .timeline-year { font-size: 2.05rem; }
+      .timeline-tag { font-size: 0.7rem; }
+      .timeline-row-title { font-size: 1.2rem; }
+      .timeline-formula {
+        font-size: 0.8rem;
+        padding: 0.28rem 0.65rem;
+      }
+      .timeline-row-desc { font-size: 0.88rem; line-height: 1.65; }
+      .timeline-why-box {
+        padding: 0.75rem 0.9rem;
+        font-size: 0.84rem;
+        line-height: 1.6;
+      }
+
+      .theory-videos-section {
+        margin-top: 3.5rem;
+        padding-top: 2.75rem;
+      }
+      .theory-videos-header { margin-bottom: 1.75rem; }
+      .theory-videos-title { font-size: 1.85rem; }
+      .theory-videos-sub { font-size: 0.86rem; }
+      .theory-videos-stack { gap: 1.75rem; }
+      .theory-video-card {
+        padding: 1rem;
+        clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+      }
+      .theory-video-name { font-size: 1.05rem; }
+      .theory-video-desc { font-size: 0.82rem; }
+      .yt-facade-play { width: 3.5rem; height: 3.5rem; }
+      .yt-facade-play svg { width: 1.35rem; height: 1.35rem; }
+      .yt-facade-badge { font-size: 0.7rem; padding: 0.3rem 0.7rem; }
+      .theory-video-source {
+        padding: 0.65rem 0.8rem;
+        font-size: 0.78rem;
+      }
+
+      /* Section 4: Gravity Model Lab */
+      .model-inner { padding: 3.5rem 1rem 3rem; }
+      .model-masthead { font-size: clamp(2.1rem, 8.5vw, 2.8rem); }
+      .model-subtitle-th { font-size: 0.84rem; }
+      .sim-topbar {
+        padding: 0.75rem;
+        gap: 0.55rem;
+      }
+      .sim-presets-row {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        width: 100%;
+        padding-bottom: 0.2rem;
+        scrollbar-width: none;
+      }
+      .sim-presets-row::-webkit-scrollbar { display: none; }
+      .sim-preset-btn {
+        flex-shrink: 0;
+        padding: 0.38rem 0.72rem;
+        font-size: 0.72rem;
+      }
+      .sim-top-actions {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .sim-btn {
+        padding: 0.38rem 0.68rem;
+        font-size: 0.72rem;
+      }
+      .sim-canvas-wrap {
+        height: auto;
+        display: flex;
+        flex-direction: column;
+      }
+      #sim-canvas {
+        height: 300px;
+      }
+      .sim-hud-top {
+        top: 0.45rem;
+        left: 0.45rem;
+        gap: 0.25rem;
+        max-width: 9.8rem;
+      }
+      .sim-status-pill {
+        font-size: 0.62rem;
+        padding: 0.2rem 0.5rem;
+      }
+      .sim-meter-card {
+        padding: 0.38rem 0.5rem;
+        gap: 0.2rem;
+        border-radius: 9px;
+      }
+      .sim-meter-row { font-size: 0.58rem; gap: 0.3rem; }
+      .sim-meter-row strong { font-size: 0.64rem; }
+      .sim-hud-bottom {
+        position: static;
+        padding: 0.55rem 0.65rem;
+        background: #0c0a1c;
+        border-top: 1px solid rgb(139 92 246 / 0.25);
+        gap: 0.4rem;
+        pointer-events: auto;
+      }
+      .sim-legend {
+        font-size: 0.64rem;
+        padding: 0.28rem 0.55rem;
+        gap: 0.4rem;
+        width: 100%;
+        border-radius: 10px;
+      }
+      .sim-toggles-pill {
+        padding: 0.28rem 0.5rem;
+        gap: 0.25rem 0.4rem;
+        width: 100%;
+        border-radius: 10px;
+      }
+      .sim-toggle-label { font-size: 0.66rem; }
+      .sim-live-toast {
+        top: auto;
+        bottom: 6.4rem;
+        left: 0.45rem;
+        right: 0.45rem;
+        max-width: none;
+        font-size: 0.74rem;
+        padding: 0.55rem 0.72rem;
+        line-height: 1.45;
+      }
+      .sim-live-toast strong { font-size: 0.78rem; }
+      .sim-dock {
+        padding: 0.75rem;
+        gap: 0.55rem;
+      }
+      .sim-slider-card { padding: 0.55rem 0.7rem; }
+      .sim-control-head { font-size: 0.72rem; }
+      .sim-note-card { font-size: 0.72rem; padding: 0.6rem 0.75rem; }
+
+      .sim-guide-backdrop { padding: 0.75rem; }
+      .sim-guide-card {
+        max-width: 94vw;
+        max-height: 74dvh;
+        padding: 0.95rem 1rem;
+        border-radius: 14px;
+      }
+      .sim-guide-title { font-size: 1rem; }
+      .sim-guide-item { padding: 0.75rem; }
+      .sim-guide-item h4 { font-size: 0.88rem; }
+      .sim-guide-item p { font-size: 0.78rem; line-height: 1.55; }
+
+      .cosmic-scale-band { padding: 2.75rem 1.1rem; }
+      .scale-step { padding: 0.85rem; }
+      .scale-name { font-size: 1.2rem; }
+
+      /* Section 5: Footer */
+      [data-footer] { padding: 10px; }
+      .footer-panel {
+        padding: 3rem 1.25rem 4.25rem;
+        min-height: auto;
+      }
+      .footer-headline { font-size: clamp(2.1rem, 9vw, 2.85rem); }
+      .footer-nav-link { font-size: 1.25rem; }
+      .footer-legal {
+        margin-top: 2.5rem;
+        font-size: 0.66rem;
+      }
     }
   </style>
 </head>
@@ -2883,10 +3226,11 @@
     function tick(time) {
       const snapshot = Array.from(subscribers);
       for (const sub of snapshot) {
-        const minGap = sub.getFramerate ? sub.getFramerate() : 0;
-        if (time - sub.last > minGap) {
+        if (!subscribers.has(sub)) continue;
+        const interval = sub.getInterval ? sub.getInterval() : 0;
+        if (time - sub.last >= interval) {
           sub.last = time;
-          sub.cb(time);
+          sub.fn(time);
         }
       }
       if (subscribers.size > 0) {
@@ -2896,10 +3240,12 @@
       }
     }
 
-    function subscribe(cb, getFramerate = () => 0) {
-      const entry = { cb, getFramerate, last: -Infinity };
+    function subscribe(fn, getInterval = () => 0) {
+      const entry = { fn, getInterval, last: -Infinity };
       subscribers.add(entry);
-      if (rafId === null) rafId = requestAnimationFrame(tick);
+      if (rafId === null) {
+        rafId = requestAnimationFrame(tick);
+      }
       return () => {
         subscribers.delete(entry);
         if (subscribers.size === 0 && rafId !== null) {
@@ -2911,20 +3257,63 @@
 
     let lenis = null;
     if (!reducedMotion) {
-      lenis = new Lenis({ smoothWheel: true });
-      subscribe((time) => lenis.raf(time), () => 0);
+      try {
+        lenis = new Lenis({
+          duration: 1.15,
+          easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+          smoothWheel: true,
+        });
+        subscribe((time) => {
+          lenis.raf(time);
+        }, () => 0);
+      } catch (e) {
+        lenis = null;
+      }
     }
 
-    // Smooth anchor navigation
+    // Smooth anchor navigation (handles mobile sheet unlock + sticky sections)
+    function scrollToSection(id) {
+      if (!id || id === '#') return;
+
+      const doScroll = () => {
+        let targetY = null;
+        if (id === '#top') {
+          targetY = 0;
+        } else if (id === '#solar') {
+          const stackEl = document.querySelector('.sticky-stack');
+          const layer0 = document.querySelector('.stack-layer-0');
+          if (stackEl && layer0) {
+            targetY = stackEl.offsetTop + layer0.offsetHeight;
+          }
+        }
+
+        const target = document.querySelector(id);
+        if (targetY !== null) {
+          if (lenis) lenis.scrollTo(targetY, { force: true });
+          else window.scrollTo({ top: targetY, behavior: 'smooth' });
+        } else if (target) {
+          if (lenis) lenis.scrollTo(target, { offset: 0, force: true });
+          else target.scrollIntoView({ behavior: 'smooth' });
+        }
+      };
+
+      // If mobile menu sheet is open, close & unlock scroll first before scrolling
+      if (sheetOpen) {
+        closeSheet();
+        requestAnimationFrame(() => requestAnimationFrame(doScroll));
+      } else {
+        doScroll();
+      }
+    }
+
     document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
       anchor.addEventListener('click', (e) => {
         const id = anchor.getAttribute('href');
         if (!id || id === '#') return;
         const target = document.querySelector(id);
-        if (!target) return;
+        if (!target && id !== '#top') return;
         e.preventDefault();
-        if (lenis) lenis.scrollTo(target, { offset: 0 });
-        else target.scrollIntoView({ behavior: 'smooth' });
+        scrollToSection(id);
       });
     });
 
@@ -3212,9 +3601,18 @@
       sOp.set(0);
     }
 
-    burgerBtn.addEventListener('click', openSheet);
+    burgerBtn.addEventListener('click', (e) => { e.stopPropagation(); openSheet(); });
     sheetCloseBtn.addEventListener('click', closeSheet);
-    document.querySelectorAll('.sheet-close-trigger').forEach((el) => el.addEventListener('click', closeSheet));
+    document.addEventListener('click', (e) => {
+      if (sheetOpen && !mobileSheet.contains(e.target) && !burgerBtn.contains(e.target)) {
+        closeSheet();
+      }
+    });
+    document.querySelectorAll('.sheet-close-trigger').forEach((el) => {
+      if (!el.matches('a[href^="#"]')) {
+        el.addEventListener('click', closeSheet);
+      }
+    });
     window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && sheetOpen) closeSheet(); });
     window.addEventListener('resize', () => { if (window.innerWidth >= 1280 && sheetOpen) closeSheet(); });
 
@@ -3474,7 +3872,7 @@
         orbit: 0, radius: 22, speed: 0, angle: 0,
         gravity: '274 m/s²', velocity: '220 km/s (รอบกาแล็กซี)', dist: '0 AU', period: '230 ล้านปี',
         desc: 'ครองมวลถึง 99.86% ของทั้งระบบสุริยะ แรงโน้มถ่วงมหาศาลที่แกนกลางบีบอัดไฮโดรเจนจนเกิดปฏิกิริยานิวเคลียร์ฟิวชันและเป็นศูนย์กลางยึดเหนี่ยวดาวเคราะห์ทุกดวงไว้ในวงโคจร',
-        why: 'ดวงอาทิตย์ไม่ยุบตัวลงไปอีกเพราะแรงดันความร้อนจากปฏิกิริยานิวเคลียร์ฟิวชันที่แกนกลางดันออกสมดุลกับแรงโน้มถ่วงที่ดึงเข้า (Hydrostatic Equilibrium)',
+        why: 'ดวงอาทิตย์มีมวลมหาศาลจึงมีแรงโน้มถ่วงดึงมวลของตัวเองเข้าหากึ่งกลางตลอดเวลา แต่ที่ไม่ยุบตัวลงไปเป็นจุดเล็กๆ เพราะแรงดันความร้อนมหาศาลจากปฏิกิริยานิวเคลียร์ฟิวชันที่แกนกลางช่วยดันออกด้านนอกอย่างสมดุล (Hydrostatic Equilibrium)',
       },
       {
         id: 'mercury', name: 'MERCURY', th: 'ดาวพุธ',
@@ -3589,8 +3987,11 @@
           <div class="planet-topic-title">✦ 02 ลักษณะเด่นของ${p.th}</div>
           <p class="planet-card-desc">${p.desc}</p>`;
       } else {
+        const topic3Title = p.id === 'sun'
+          ? '✦ 03 ทำไมดวงอาทิตย์ไม่ยุบตัวจากแรงโน้มถ่วงของตัวเอง?'
+          : `✦ 03 ทำไม${p.th}ไม่ตกลงไปในดวงอาทิตย์?`;
         html = `
-          <div class="planet-topic-title">✦ 03 ทำไม${p.th}ไม่ตกลงไปในดวงอาทิตย์?</div>
+          <div class="planet-topic-title">${topic3Title}</div>
           <div class="planet-why-orbit" style="margin-top:0;">${p.why}</div>`;
       }
       topicStage.innerHTML = html;
@@ -3605,23 +4006,30 @@
       document.getElementById('pc-badge').textContent = planet.badge;
       document.getElementById('pc-name').textContent = planet.name;
       document.getElementById('pc-th').textContent = planet.th;
+      if (topicTabs[2]) {
+        topicTabs[2].textContent = planet.id === 'sun' ? '03 ทำไมไม่ยุบตัว?' : '03 ทำไมไม่ตก?';
+      }
       renderPlanetTopic(planet, 0);
 
+      solarSec.classList.add('has-modal');
       planetModal.classList.add('is-open');
       planetModal.setAttribute('aria-hidden', 'false');
-      camZoom.set(2.55);
+      const isMobile = window.innerWidth <= 767;
+      camZoom.set(isMobile ? 1.55 : 2.15);
       CosmicAudio.playPopupOpen();
 
       const sOp = new Spring(0, { tension: 210, friction: 22 }, 0.002);
-      const sX = new Spring(28, { tension: 210, friction: 22 }, 0.05);
+      const sShift = new Spring(28, { tension: 210, friction: 22 }, 0.05);
       const applyCard = () => {
         planetModalCard.style.opacity = `${sOp.value}`;
-        planetModalCard.style.transform = `translate3d(${sX.value}px, 0, 0) scale(${0.92 + 0.08 * sOp.value})`;
+        planetModalCard.style.transform = isMobile
+          ? `translate3d(0, ${sShift.value}px, 0) scale(${0.95 + 0.05 * sOp.value})`
+          : `translate3d(${sShift.value}px, 0, 0) scale(${0.92 + 0.08 * sOp.value})`;
       };
       sOp.onUpdate = applyCard;
-      sX.onUpdate = applyCard;
+      sShift.onUpdate = applyCard;
       sOp.set(1);
-      sX.set(0);
+      sShift.set(0);
     }
 
     function closePlanetModal() {
@@ -3629,6 +4037,7 @@
       selectedPlanet = null;
       CosmicAudio.playPopupClose();
       document.querySelectorAll('.planet-pill').forEach((b) => b.classList.remove('is-active'));
+      solarSec.classList.remove('has-modal');
       planetModal.classList.remove('is-open');
       planetModal.setAttribute('aria-hidden', 'true');
       camZoom.set(1);
@@ -3697,8 +4106,8 @@
       }
 
       if (selectedPlanet) {
-        const focusShiftX = w > 1024 ? -w * 0.25 : (w > 900 ? -w * 0.18 : 0);
-        const focusShiftY = w > 900 ? 0 : -h * 0.18;
+        const focusShiftX = w > 1024 ? -w * 0.2 : (w > 900 ? -w * 0.16 : 0);
+        const focusShiftY = w > 900 ? 0 : -h * 0.22;
         camOffX.set(-selectedPlanet._wx * camZoom.value + focusShiftX);
         camOffY.set(-selectedPlanet._wy * camZoom.value + focusShiftY);
       }
@@ -4447,8 +4856,9 @@
     function resizeSim() {
       const wrap = simCanvas.parentElement;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      simW = Math.max(320, Math.floor(wrap.clientWidth || 800));
-      simH = Math.max(380, Math.floor(wrap.clientHeight || 520));
+      const isMobile = window.innerWidth <= 767;
+      simW = Math.max(280, Math.floor(simCanvas.clientWidth || wrap.clientWidth || 800));
+      simH = Math.max(280, Math.floor(isMobile ? (simCanvas.clientHeight || 300) : (wrap.clientHeight || 520)));
       simCanvas.width = simW * dpr;
       simCanvas.height = simH * dpr;
       simCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
